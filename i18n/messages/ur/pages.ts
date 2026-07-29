@@ -1,32 +1,10 @@
 const pages = {
   home: {
-    // مرکزی ہیرو سیکشن
-    hero: {
-      title: "تیزی سے بنائیں ایک قابلِ تشکیل، ٹائپ شدہ اور اسکیل ایبل Next.js اسٹارٹر کے ساتھ",
-      description:
-        "اس میں شامل ہے Redux Toolkit + Persist، React Query، Zod + React Hook Form، next-themes کے ساتھ لائٹ/ڈارک/اوشن موڈز، axios انٹرسیپٹرز کے ساتھ، اور ایک طاقتور کنفیگریبل لےآؤٹ سسٹم جو ویب سائٹس، ڈیش بورڈز اور پورٹلز کے مطابق ڈھل جاتا ہے۔",
-      primaryButton: "ڈیش بورڈ کھولیں",
-      primaryButtonLabel: "ڈیش بورڈ کھولیں",
-      secondaryButton: "لےآؤٹ سیٹنگز آزمائیں",
-      secondaryButtonLabel: "لےآؤٹ سیٹنگز آزمائیں",
-    },
-
-    // فیچر شوکیس
-    features: {
-      layoutSystemTitle: "قابلِ تشکیل لےآؤٹ سسٹم",
-      layoutSystemDescription:
-        "ہیڈرز، سائیڈبارز، فوٹرز اور مواد کے لےآؤٹس کو حقیقی وقت میں ڈائنامکلی ترتیب دیں۔",
-      layoutSystemIcon: "🎨",
-    },
-
-    // نیویگیشن
-    navigation: {
-      home: "ہوم",
-      dashboard: "ڈیش بورڈ",
-      settings: "سیٹنگز",
-      docs: "دستاویزات",
-      about: "ہمارے بارے میں",
-    },
+    title: "آپ کی Next.js ایپ یہاں سے شروع ہوتی ہے",
+    description:
+      "ٹائپ شدہ روٹنگ اور i18n، Zustand اور React Query کے ساتھ اسٹیٹ، Zod سے تصدیق شدہ فارمز، اور تھیم والی کمپوننٹ لائبریری — سب پہلے سے تیار۔",
+    primaryAction: "ڈیش بورڈ کھولیں",
+    secondaryAction: "سائن ان",
   },
 
   error: {

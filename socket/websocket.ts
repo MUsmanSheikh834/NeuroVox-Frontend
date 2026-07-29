@@ -29,7 +29,7 @@ export function getWebSocket(): WebSocket | null {
         logger.debug({ data }, "[WebSocket] Message received");
         // Emit events similar to Socket.IO for compatibility
         window.dispatchEvent(new CustomEvent("ws:message", { detail: data }));
-      } catch (err) {
+      } catch {
         logger.debug({ data: event.data }, "[WebSocket] Raw message received");
       }
     };

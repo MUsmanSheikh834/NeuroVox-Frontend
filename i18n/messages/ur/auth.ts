@@ -1,6 +1,13 @@
 const auth = {
+  demo: {
+    title: "ڈیمو موڈ",
+    description:
+      "ہر فارم پہلے سے بھرا ہوا ہے اور ایپ کے اندر موک کے ساتھ چلتا ہے — بیک اینڈ کی ضرورت نہیں۔",
+  },
+
   // Login page
   login: {
+    orContinueWith: "یا اس کے ساتھ جاری رکھیں",
     title: "خوش آمدید",
     subtitle: "اپنے اکاؤنٹ میں لاگ ان کریں",
     emailLabel: "ای میل",
@@ -16,6 +23,7 @@ const auth = {
 
   // Signup page
   signup: {
+    orContinueWith: "یا اس کے ساتھ جاری رکھیں",
     title: "اکاؤنٹ بنائیں",
     subtitle: "شروع کرنے کے لیے سائن اپ کریں",
     nameLabel: "پورا نام",
@@ -32,6 +40,7 @@ const auth = {
 
   // Forgot password page
   forgot: {
+    error: "درخواست ناکام",
     title: "کیا آپ پاس ورڈ بھول گئے؟",
     subtitle: "اپنا ای میل ایڈریس درج کریں اور ہم آپ کو پاس ورڈ ری سیٹ کرنے کا لنک بھیجیں گے",
     emailLabel: "ای میل",
@@ -62,6 +71,7 @@ const auth = {
 
   // Reset password page
   reset: {
+    error: "ری سیٹ ناکام",
     title: "اپنا پاس ورڈ ری سیٹ کریں",
     subtitle: "اپنا نیا پاس ورڈ درج کریں",
     newPasswordLabel: "نیا پاس ورڈ",
@@ -74,13 +84,7 @@ const auth = {
 
   // Common validation messages
   validation: {
-    emailRequired: "ای میل لازمی ہے",
-    emailInvalid: "براہ کرم درست ای میل درج کریں",
-    passwordRequired: "پاس ورڈ لازمی ہے",
-    passwordMinLength: "پاس ورڈ کم از کم 6 حروف کا ہونا چاہئے",
     passwordMismatch: "پاس ورڈ میل نہیں کھاتے",
-    codeRequired: "تصدیقی کوڈ لازمی ہے",
-    nameMin: "نام کم از کم 2 حروف کا ہونا چاہئے",
   },
 
   // Common error messages

@@ -1,6 +1,12 @@
 const auth = {
+  demo: {
+    title: "الوضع التجريبي",
+    description: "كل نموذج معبأ مسبقًا ويعمل مع محاكاة داخل التطبيق — لا حاجة إلى خادم.",
+  },
+
   // Login page
   login: {
+    orContinueWith: "أو تابع باستخدام",
     title: "مرحباً بك",
     subtitle: "سجّل الدخول إلى حسابك",
     emailLabel: "البريد الإلكتروني",
@@ -16,6 +22,7 @@ const auth = {
 
   // Signup page
   signup: {
+    orContinueWith: "أو تابع باستخدام",
     title: "إنشاء حساب",
     subtitle: "سجّل الآن للبدء",
     nameLabel: "الاسم الكامل",
@@ -32,6 +39,7 @@ const auth = {
 
   // Forgot password page
   forgot: {
+    error: "فشل الطلب",
     title: "هل نسيت كلمة المرور؟",
     subtitle: "أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور",
     emailLabel: "البريد الإلكتروني",
@@ -62,6 +70,7 @@ const auth = {
 
   // Reset password page
   reset: {
+    error: "فشل إعادة التعيين",
     title: "إعادة تعيين كلمة المرور",
     subtitle: "أدخل كلمة المرور الجديدة",
     newPasswordLabel: "كلمة المرور الجديدة",
@@ -74,13 +83,7 @@ const auth = {
 
   // Common validation messages
   validation: {
-    emailRequired: "البريد الإلكتروني مطلوب",
-    emailInvalid: "يرجى إدخال بريد إلكتروني صحيح",
-    passwordRequired: "كلمة المرور مطلوبة",
-    passwordMinLength: "يجب أن تكون كلمة المرور مكوّنة من 6 أحرف على الأقل",
     passwordMismatch: "كلمتا المرور غير متطابقتين",
-    codeRequired: "رمز التحقق مطلوب",
-    nameMin: "يجب أن يكون الاسم مكوّناً من حرفين على الأقل",
   },
 
   // Common error messages

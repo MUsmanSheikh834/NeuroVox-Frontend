@@ -1,4 +1,6 @@
 const dashboard = {
+  emptyState:
+    "لا يوجد شيء هنا بعد — ابنِ لوحة التحكم في app/[locale]/(dashboard)/dashboard/page.tsx",
   // Page Title and Meta
   title: "لوحة التحكم",
   description: "لوحة تحكم شاملة مع مقاييس وتحليلات في الوقت الحقيقي",

@@ -1,32 +1,10 @@
 const pages = {
   home: {
-    // القسم الرئيسي للصفحة
-    hero: {
-      title: "أنشئ بسرعة Starter قابل للتخصيص، مكتوب بالـ TypeScript وقابل للتوسع مع Next.js",
-      description:
-        "يتضمن Redux Toolkit + Persist، React Query، Zod + React Hook Form، أوضاع Light/Dark/Ocean مع next-themes، Axios Interceptors، ونظام تخطيط قوي وقابل للتخصيص يتكيف مع مواقع الويب، لوحات التحكم، والبورتالات.",
-      primaryButton: "افتح لوحة التحكم",
-      primaryButtonLabel: "افتح لوحة التحكم",
-      secondaryButton: "جرب إعدادات التخطيط",
-      secondaryButtonLabel: "جرب إعدادات التخطيط",
-    },
-
-    // عرض المزايا
-    features: {
-      layoutSystemTitle: "نظام تخطيط قابل للتخصيص",
-      layoutSystemDescription:
-        "قم بترتيب الرؤوس، الشريط الجانبي، التذييلات، ومحتوى التخطيط بشكل ديناميكي وفي الوقت الفعلي.",
-      layoutSystemIcon: "🎨",
-    },
-
-    // التنقل
-    navigation: {
-      home: "الرئيسية",
-      dashboard: "لوحة التحكم",
-      settings: "الإعدادات",
-      docs: "التوثيق",
-      about: "من نحن",
-    },
+    title: "تطبيق Next.js الخاص بك يبدأ من هنا",
+    description:
+      "توجيه وتدويل بأنواع آمنة، حالة عبر Zustand و React Query، نماذج مُتحقق منها بـ Zod، ومكتبة مكونات بسمات — كل ذلك جاهز.",
+    primaryAction: "افتح لوحة التحكم",
+    secondaryAction: "تسجيل الدخول",
   },
 
   error: {

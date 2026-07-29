@@ -1,4 +1,6 @@
 const dashboard = {
+  emptyState:
+    "Nothing here yet — build your dashboard in app/[locale]/(dashboard)/dashboard/page.tsx",
   // Page Title and Meta
   title: "Dashboard",
   description: "Comprehensive dashboard with real-time metrics and analytics",

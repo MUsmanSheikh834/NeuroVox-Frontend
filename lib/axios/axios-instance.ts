@@ -1,62 +1,54 @@
 import axios from "axios";
-import { getToken } from "@/lib//cookie/cookie";
+import { getToken, removeAuthCookies } from "@/lib/cookie/cookie";
+import { routing } from "@/i18n/routing";
 
-const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_BASE_URL ||
-  "https://next-boiler-backend-jffr-611rh8w6g.vercel.app/api/";
+/**
+ * Pre-configured HTTP client — scaffolding for when you wire a real backend.
+ *
+ * Nothing uses it yet: the auth journey resolves against `lib/auth/mock-auth.ts`.
+ * To go live, swap the `mock*` calls in `hooks/use-auth-mutations.ts` for
+ * requests through this instance.
+ */
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api";
 
 export const axiosInstance = axios.create({
   baseURL: API_BASE_URL,
-  withCredentials: true, // Enable sending cookies with cross-origin requests
-  headers: {
-    "Content-Type": "application/json",
-  },
+  withCredentials: true,
+  headers: { "Content-Type": "application/json" },
 });
 
-// Request interceptor to attach token
-axiosInstance.interceptors.request.use(
-  (config) => {
-    const token = getToken();
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
-    }
-    return config;
-  },
-  (error) => {
-    return Promise.reject(error);
+/** Attach the session token to every outgoing request. */
+axiosInstance.interceptors.request.use((config) => {
+  const token = getToken();
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
   }
-);
+  return config;
+});
 
-// Response interceptor to handle token expiry
+/** Routes that should never bounce to login — you are already there. */
+const PUBLIC_ROUTES = ["/login", "/signup", "/forgot", "/otp", "/reset"];
+
+const LOCALE_PATTERN = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
+
+/** On a 401, clear the dead session and send the user to login once. */
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
-      // Token expired or invalid - clear and redirect
-      if (typeof window !== "undefined") {
-        // Get current locale from URL
-        const currentPath = window.location.pathname;
-        const locale = currentPath.split("/")[1] || "en";
-
-        // Don't redirect if already on login/signup pages or on public routes
-        const publicRoutes = ["/login", "/signup", "/users", "/forgot", "/reset", "/otp"];
-        const isPublicRoute = publicRoutes.some((route) => currentPath.includes(route));
-
-        // Also don't redirect if on home page
-        const isHomePage =
-          currentPath === `/${locale}` ||
-          currentPath === `/${locale}/` ||
-          currentPath === `/${locale}/home`;
-
-        if (!isPublicRoute && !isHomePage) {
-          // Clear token and redirect to login with proper locale
-          import("@/lib/cookie/cookie").then(({ removeToken }) => {
-            removeToken();
-            window.location.href = `/${locale}/login`;
-          });
-        }
-      }
+    if (error.response?.status !== 401 || typeof window === "undefined") {
+      return Promise.reject(error);
     }
+
+    const pathname = window.location.pathname;
+    const locale = pathname.match(LOCALE_PATTERN)?.[1] ?? routing.defaultLocale;
+    const route = pathname.replace(LOCALE_PATTERN, "") || "/";
+
+    const isPublic = route === "/" || PUBLIC_ROUTES.some((r) => route.startsWith(r));
+    if (!isPublic) {
+      removeAuthCookies();
+      window.location.href = `/${locale}/login`;
+    }
+
     return Promise.reject(error);
   }
 );

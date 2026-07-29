@@ -1,4 +1,6 @@
 const dashboard = {
+  emptyState:
+    "ابھی یہاں کچھ نہیں — اپنا ڈیش بورڈ app/[locale]/(dashboard)/dashboard/page.tsx میں بنائیں",
   // Page Title and Meta
   title: "ڈیش بورڈ",
   description: "ریئل ٹائم میٹرکس اور اینالیٹکس کے ساتھ جامع ڈیش بورڈ",

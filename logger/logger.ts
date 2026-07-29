@@ -40,7 +40,7 @@ const LEVELS: Record<number, string> = {
 const createNoopLogger = (): PinoLogger => {
   const noop = () => {};
   const proxy = new Proxy({}, { get: () => noop }) as PinoLogger;
-  // @ts-ignore
+  // @ts-expect-error -- pino browser types do not model this shape
   proxy.child = () => proxy;
   return proxy;
 };
@@ -48,17 +48,9 @@ const createNoopLogger = (): PinoLogger => {
 /** Normalize Error objects for serialization */
 const normalizeLogMessage = (event: LogEvent): LogEvent => {
   event.messages = event.messages.map((msg) => {
-    if (msg && typeof msg === "object" && "stack" in msg) {
-      return {
-        err: {
-          // @ts-ignore
-          type: msg.type ?? typeof msg,
-          // @ts-ignore
-          stack: msg.stack,
-          // @ts-ignore
-          message: msg.message ?? String(msg),
-        },
-      };
+    // Errors do not survive JSON.stringify; flatten them into a plain object.
+    if (msg instanceof Error) {
+      return { err: { type: msg.name, stack: msg.stack, message: msg.message } };
     }
     return msg;
   });

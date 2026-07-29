@@ -1,4 +1,10 @@
 const layout = {
+  a11y: {
+    skipToContent: "تخطَّ إلى المحتوى الرئيسي",
+    mainNav: "التنقل الرئيسي",
+    sidebarNav: "تنقل الشريط الجانبي",
+  },
+
   // ہیڈر کمپوننٹ
   header: {
     logoText: "لوحة التحكم",
@@ -23,11 +29,6 @@ const layout = {
     footerVariant: "النوع",
     footerWidth: "العرض",
     collapsedFooter: "تم طيّ الشريط الجانبي",
-    items: [
-      { href: "/", title: "الرئيسية" },
-      { href: "/dashboard", title: "لوحة التحكم" },
-      { href: "/users", title: "المستخدمون" },
-    ],
   },
 
   // فوٹر کمپوننٹ
@@ -52,6 +53,7 @@ const layout = {
     changelog: "سجل التغييرات",
 
     githubLabel: "GitHub",
+    emailLabel: "البريد الإلكتروني",
     githubAriaLabel: "عرض ملف GitHub الخاص بنا",
     linkedinLabel: "LinkedIn",
     linkedinAriaLabel: "عرض ملف LinkedIn الخاص بنا",
@@ -127,16 +129,6 @@ const layout = {
   },
 
   // نیویگیشن آئٹمز
-  navigation: {
-    dashboard: "لوحة التحكم",
-    analytics: "التحليلات",
-    reports: "التقارير",
-    settings: "الإعدادات",
-    users: "المستخدمون",
-    profile: "الملف الشخصي",
-    help: "المساعدة",
-    documentation: "الوثائق",
-  },
 } as const;
 
 export default layout;

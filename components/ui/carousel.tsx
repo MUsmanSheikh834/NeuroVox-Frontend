@@ -5,7 +5,7 @@ import useEmblaCarousel, { type UseEmblaCarouselType } from "embla-carousel-reac
 import { ArrowLeft, ArrowRight } from "@/lib/icons/icons";
 
 import { cn } from "@/lib/tailwindUtils/utils";
-import { Button } from "@/components/ui/button/button";
+import { Button } from "@/components/ui/button";
 
 type CarouselApi = UseEmblaCarouselType[1];
 type UseCarouselParameters = Parameters<typeof useEmblaCarousel>;
@@ -93,6 +93,9 @@ function Carousel({
 
   React.useEffect(() => {
     if (!api) return;
+    // Seeds state from Embla (an external system) the moment its API exists;
+    // every later update arrives through the subscriptions below.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     onSelect(api);
     api.on("reInit", onSelect);
     api.on("select", onSelect);

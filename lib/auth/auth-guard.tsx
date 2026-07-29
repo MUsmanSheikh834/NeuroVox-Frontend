@@ -1,38 +1,36 @@
 "use client";
 
-import React, { useEffect } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { useSelector } from "react-redux";
-import { RootState } from "@/redux/store";
-import { getToken } from "@/lib/cookie/cookie";
+import { useEffect, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useAuth } from "@/hooks/use-auth";
 
 interface AuthGuardProps {
-  children: React.ReactNode;
+  children: ReactNode;
+  /** Rendered while the persisted session is still being read. */
+  fallback?: ReactNode;
 }
 
-export function AuthGuard({ children }: AuthGuardProps) {
+/**
+ * Client-side guard for protected subtrees.
+ *
+ * Route protection proper lives in `proxy.ts` (middleware) — this only stops
+ * protected UI from flashing if a session goes away mid-session.
+ */
+export function AuthGuard({ children, fallback = null }: AuthGuardProps) {
+  const { isAuthenticated, isLoading } = useAuth();
   const router = useRouter();
-  const pathname = usePathname() || "/";
-  const { isAuthenticated } = useSelector((state: RootState) => state.login);
-  const token = getToken();
-
-  // derive locale to keep redirects consistent with middleware
-  const getLocaleFromPath = (p: string) => {
-    const m = p.match(/^\/(en|ur)/);
-    return m?.[1] || "en";
-  };
-  const locale = getLocaleFromPath(pathname);
 
   useEffect(() => {
-    if (!isAuthenticated && !token) {
-      router.push(`/${locale}/login`);
+    if (!isLoading && !isAuthenticated) {
+      router.replace("/login");
     }
-  }, [isAuthenticated, token, router, locale]);
+  }, [isAuthenticated, isLoading, router]);
 
-  // While determining auth, render nothing to avoid flashing protected content
-  if (!isAuthenticated && !token) {
-    return null;
+  if (isLoading || !isAuthenticated) {
+    return <>{fallback}</>;
   }
 
   return <>{children}</>;
 }
+
+export default AuthGuard;

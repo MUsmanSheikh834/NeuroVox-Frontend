@@ -1,14 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { useRouter } from "next/navigation";
-import { logger } from "@/logger/logger";
-import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/tailwindUtils/utils";
-import { getUserFromCookies, removeAuthCookies } from "@/lib/cookie/cookie";
-import { UserModuleUser } from "@/app/[locale]/users/types/user";
-
+import { useAuth } from "@/hooks/use-auth";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -17,194 +11,62 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { UserIcon, SettingsIcon, HelpIcon, LogoutIcon } from "@/lib/icons/icons";
+import { LogoutIcon } from "@/lib/icons/icons";
 
-interface UserProfileProps {
-  className?: string;
+/** "Ada Lovelace" → "AL", "ada@x.com" → "AD", otherwise "U". */
+function getInitials(name?: string, email?: string): string {
+  const source = name?.trim() || email?.trim();
+  if (!source) return "U";
+
+  const parts = source.split(/\s+/);
+  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  return source.slice(0, 2).toUpperCase();
 }
 
-// Helper function to generate user initials (unchanged)
-const getUserInitials = (name?: string, email?: string): string => {
-  if (name) {
-    const nameParts = name.trim().split(" ");
-    if (nameParts.length >= 2) {
-      return `${nameParts[0][0]}${nameParts[1][0]}`.toUpperCase();
-    }
-    return name.substring(0, 2).toUpperCase();
-  }
-  if (email) {
-    return email.substring(0, 2).toUpperCase();
-  }
-  return "U";
-};
-
-export function UserProfile({ className }: UserProfileProps) {
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
+export function UserProfile({ className }: { className?: string }) {
   const t = useTranslations("layout.profile");
-  const router = useRouter();
+  const { user, isAuthenticated, logout } = useAuth();
 
-  const { isAuthenticated, user } = useAuth();
+  if (!isAuthenticated || !user) return null;
 
-  // Local fallback user state: use auth user if available, otherwise try cookies (now via utility)
-  const [localUser, setLocalUser] = useState<UserModuleUser | null>(() => {
-    if (user) return user as UserModuleUser;
-    return getUserFromCookies() as UserModuleUser | null;
-  });
-
-  // Sync fallback when auth hook provides a user later (unchanged)
-  useEffect(() => {
-    if (user && (!localUser || localUser._id !== user._id)) {
-      setLocalUser(user as any);
-    }
-  }, [user]);
-
-  // Render only when we either have auth or the cookie fallback user (unchanged)
-  if (!isAuthenticated && !localUser) {
-    return null;
-  }
-
-  const activeUser = user ?? localUser;
-  const userInitials = getUserInitials(activeUser?.name, activeUser?.email);
-
-  const handleLogout = async () => {
-    setIsLoggingOut(true);
-
-    try {
-      // Remove auth-related cookies (now via utility)
-      removeAuthCookies();
-
-      logger.info(
-        { userId: activeUser?._id, email: activeUser?.email },
-        "User logged out successfully"
-      );
-
-      // Clear fallback local user (unchanged)
-      setLocalUser(null);
-
-      // Redirect to login page (unchanged)
-      router.push("/login");
-    } catch (error) {
-      logger.error(
-        { error: error instanceof Error ? error.message : String(error), userId: activeUser?._id },
-        "User logout failed"
-      );
-    } finally {
-      setIsLoggingOut(false);
-    }
-  };
-
-  const handleProfileClick = () => router.push("/dashboard/profile");
-  const handleSettingsClick = () => router.push("/dashboard/settings");
-  const handleHelpClick = () => router.push("/help");
+  const initials = getInitials(user.name, user.email);
+  const avatarAlt = user.name || user.email;
 
   return (
-    <div className={cn("inline-flex items-center", className)}>
-      <DropdownMenu>
-        <TooltipProvider>
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <DropdownMenuTrigger asChild>
-                <button
-                  className={cn(
-                    "relative rounded-full transition-all duration-200 ease-in-out",
-                    "hover:ring-2 hover:ring-primary/20 hover:ring-offset-2 hover:ring-offset-background",
-                    "focus:outline-none focus:ring-2 focus:ring-primary/20 focus:ring-offset-2 focus:ring-offset-background",
-                    "active:scale-95",
-                    className
-                  )}
-                  aria-label={t("clickForOptions")}
-                >
-                  <Avatar className="h-9 w-9 border-2 border-border/50 shadow-sm">
-                    {activeUser?.avatar && (
-                      <AvatarImage
-                        src={activeUser.avatar}
-                        alt={activeUser.name ?? activeUser.email ?? "User avatar"}
-                        className="object-cover"
-                      />
-                    )}
-                    <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-slate-700 to-slate-600 text-white dark:from-slate-600 dark:to-slate-500 border-0">
-                      {userInitials}
-                    </AvatarFallback>
-                  </Avatar>
-                </button>
-              </DropdownMenuTrigger>
-            </TooltipTrigger>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          className={cn(
+            "rounded-full transition-all",
+            "hover:ring-2 hover:ring-primary/20 hover:ring-offset-2 hover:ring-offset-background",
+            "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20",
+            className
+          )}
+          aria-label={t("profileLabel")}
+        >
+          <Avatar className="h-9 w-9 border border-border/50">
+            {user.avatar && <AvatarImage src={user.avatar} alt={avatarAlt} />}
+            <AvatarFallback className="text-sm font-semibold">{initials}</AvatarFallback>
+          </Avatar>
+        </button>
+      </DropdownMenuTrigger>
 
-            <TooltipContent side="bottom" align="center">
-              <p className="text-sm">
-                {activeUser?.name ?? activeUser?.email} • {t("clickForOptions")}
-              </p>
-            </TooltipContent>
-          </Tooltip>
-        </TooltipProvider>
+      <DropdownMenuContent className="w-60" align="end">
+        <DropdownMenuLabel className="font-normal">
+          <p className="truncate text-sm font-medium">{user.name || t("profile")}</p>
+          <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+        </DropdownMenuLabel>
 
-        <DropdownMenuContent className="w-64 p-2" align="end" forceMount>
-          <DropdownMenuLabel className="font-normal p-3 pb-2">
-            <div className="flex items-center space-x-3">
-              <Avatar className="h-10 w-10 border border-border/50">
-                {activeUser?.avatar && (
-                  <AvatarImage
-                    src={activeUser.avatar}
-                    alt={activeUser.name ?? activeUser.email ?? "User avatar"}
-                    className="object-cover"
-                  />
-                )}
-                <AvatarFallback className="text-sm font-semibold bg-gradient-to-br from-slate-700 to-slate-600 text-white dark:from-slate-600 dark:to-slate-500">
-                  {userInitials}
-                </AvatarFallback>
-              </Avatar>
-              <div className="flex flex-col space-y-1 flex-1 min-w-0">
-                <p className="text-sm font-medium leading-none truncate">
-                  {activeUser?.name || "User"}
-                </p>
-                <p className="text-xs leading-none text-muted-foreground truncate">
-                  {activeUser?.email}
-                </p>
-              </div>
-            </div>
-          </DropdownMenuLabel>
+        <DropdownMenuSeparator />
 
-          <DropdownMenuSeparator />
-
-          <DropdownMenuItem
-            onClick={handleProfileClick}
-            className="cursor-pointer rounded-md mx-1 py-2.5 px-3 transition-colors hover:bg-accent/50"
-          >
-            <UserIcon className="mr-3 h-4 w-4 text-muted-foreground" />
-            <span className="font-medium">{t("profile")}</span>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem
-            onClick={handleSettingsClick}
-            className="cursor-pointer rounded-md mx-1 py-2.5 px-3 transition-colors hover:bg-accent/50"
-          >
-            <SettingsIcon className="mr-3 h-4 w-4 text-muted-foreground" />
-            <span className="font-medium">{t("settings")}</span>
-          </DropdownMenuItem>
-
-          <DropdownMenuItem
-            onClick={handleHelpClick}
-            className="cursor-pointer rounded-md mx-1 py-2.5 px-3 transition-colors hover:bg-accent/50"
-          >
-            <HelpIcon className="mr-3 h-4 w-4 text-muted-foreground" />
-            <span className="font-medium">{t("help")}</span>
-          </DropdownMenuItem>
-
-          <DropdownMenuSeparator className="my-2" />
-
-          <DropdownMenuItem
-            onClick={handleLogout}
-            disabled={isLoggingOut}
-            className="cursor-pointer rounded-md mx-1 py-2.5 px-3 text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20 focus:text-red-700 focus:bg-red-50 dark:focus:bg-red-900/20 transition-colors"
-          >
-            <LogoutIcon className="mr-3 h-4 w-4" />
-            <span className="font-medium">{isLoggingOut ? t("loggingOut") : t("logout")}</span>
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </div>
+        {/* Add profile/settings entries here once those routes exist. */}
+        <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive">
+          <LogoutIcon className="me-2 h-4 w-4" />
+          {t("logout")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 

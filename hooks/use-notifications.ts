@@ -92,6 +92,9 @@ export function useNotifications(): UseNotificationsReturn {
 
   // Initialize token on mount
   useEffect(() => {
+    // Reads the browser's Notification.permission, which React cannot observe
+    // any other way. There is no subscription API for it.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     checkPermission();
 
     if (isSupported && Notification.permission === "granted") {

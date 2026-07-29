@@ -2,7 +2,7 @@ import * as React from "react";
 import { ChevronLeftIcon, ChevronRightIcon, MoreHorizontal } from "@/lib/icons/icons";
 
 import { cn } from "@/lib/tailwindUtils/utils";
-import { Button, buttonVariants } from "@/components/ui/button/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {
   return (

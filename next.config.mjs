@@ -36,24 +36,13 @@ const nextConfig = {
       },
     ],
   },
-  // ✅ ADD THIS: Fixes Google OAuth popup communication
-  async headers() {
-    return [
-      {
-        source: '/(.*)',
-        headers: [
-          {
-            key: 'Cross-Origin-Opener-Policy',
-            value: 'same-origin-allow-popups', // Required for OAuth popups to work
-          },
-          {
-            key: 'Cross-Origin-Embedder-Policy',
-            value: 'credentialless', // Recommended for security
-          },
-        ],
-      },
-    ];
-  },
+  // Security headers (including the nonce-based CSP) are set per-request in
+  // `proxy.ts`, because the nonce has to change on every response. Nothing is
+  // configured here so there is only one place to look.
+  //
+  // Note: Cross-Origin-Embedder-Policy is deliberately NOT set. `credentialless`
+  // breaks the Google Identity Services iframe, and COOP alone is what the OAuth
+  // popup handshake actually needs.
 };
 
 export default withNextIntl(nextConfig);

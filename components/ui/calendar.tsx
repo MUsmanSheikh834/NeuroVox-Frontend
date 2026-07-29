@@ -5,7 +5,7 @@ import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "@/lib/icons/
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker";
 
 import { cn } from "@/lib/tailwindUtils/utils";
-import { Button, buttonVariants } from "@/components/ui/button/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 
 function Calendar({
   className,

@@ -1,6 +1,5 @@
 # dependencies
 /node_modules
-package-lock.json
 
 # next.js
 /.next/
@@ -15,9 +14,10 @@ yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files
-.env*
-!.env.local
+# env files — commit only the example, never a real one
+.env
+.env.*
+!.env.example
 
 # vercel
 .vercel
@@ -25,5 +25,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
-*storybook.log
-storybook-static
+
+# testing
+/coverage

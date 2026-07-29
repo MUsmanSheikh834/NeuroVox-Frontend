@@ -15,6 +15,8 @@ const firebaseConfig = {
 };
 
 const app: FirebaseApp = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+
+/** Created on first use — `getMessaging` throws if called during SSR. */
 let messaging: Messaging | null = null;
 
 /**
@@ -29,7 +31,7 @@ export const debugServiceWorker = async (): Promise<boolean> => {
       return false;
     }
     return true;
-  } catch (error) {
+  } catch {
     return false;
   }
 };
@@ -45,7 +47,7 @@ const waitForServiceWorker = async (): Promise<ServiceWorkerRegistration | null>
   try {
     const registration = await navigator.serviceWorker.ready;
     return registration;
-  } catch (error) {
+  } catch {
     return null;
   }
 };
@@ -60,6 +62,15 @@ export const getMessagingInstance = (): Messaging | null => {
   ) {
     log.warn("Push notifications not supported");
     return null;
+  }
+
+  if (!messaging) {
+    try {
+      messaging = getMessaging(app);
+    } catch (error) {
+      log.error({ error }, "Failed to initialise Firebase Messaging");
+      return null;
+    }
   }
 
   return messaging;

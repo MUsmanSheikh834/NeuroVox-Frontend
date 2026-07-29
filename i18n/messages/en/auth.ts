@@ -1,6 +1,12 @@
 const auth = {
+  demo: {
+    title: "Demo mode",
+    description: "Every form is pre-filled and runs against an in-app mock — no backend needed.",
+  },
+
   // Login page
   login: {
+    orContinueWith: "Or continue with",
     title: "Welcome back",
     subtitle: "Log in to your account",
     emailLabel: "Email",
@@ -16,6 +22,7 @@ const auth = {
 
   // Signup page
   signup: {
+    orContinueWith: "Or continue with",
     title: "Create an account",
     subtitle: "Sign up to get started",
     nameLabel: "Full Name",
@@ -32,6 +39,7 @@ const auth = {
 
   // Forgot password page
   forgot: {
+    error: "Request failed",
     title: "Forgot your password?",
     subtitle: "Enter your email address and we'll send you a link to reset your password",
     emailLabel: "Email",
@@ -62,6 +70,7 @@ const auth = {
 
   // Reset password page
   reset: {
+    error: "Reset failed",
     title: "Reset your password",
     subtitle: "Enter your new password",
     newPasswordLabel: "New password",
@@ -74,14 +83,7 @@ const auth = {
 
   // Common validation messages
   validation: {
-    emailRequired: "Email is required",
-    emailInvalid: "Please enter a valid email address",
-    passwordRequired: "Password is required",
-    passwordMinLength: "Password must be at least 6 characters",
     passwordMismatch: "Passwords do not match",
-    codeRequired: "Verification code is required",
-    codeInvalid: "Invalid verification code",
-    nameMin: "Name must be at least 2 characters",
   },
 
   // Common error messages
