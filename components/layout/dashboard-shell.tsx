@@ -23,10 +23,10 @@ export function DashboardShell({ children }: PropsWithChildren) {
   const closeMobileNav = useUiStore((state) => state.closeMobileNav);
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="flex min-h-dvh bg-background">
       <aside
         className={cn(
-          "sticky top-0 hidden h-screen shrink-0 lg:block",
+          "sticky top-0 hidden h-dvh shrink-0 lg:block",
           collapsed ? "w-16" : "w-64",
           // Skip the animation on first paint, otherwise a persisted collapsed
           // sidebar visibly slides shut as the store rehydrates.

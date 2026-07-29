@@ -1,47 +1,54 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { GoogleLogin } from "@react-oauth/google";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { useSignup, useGoogleAuth } from "@/hooks/use-auth-mutations";
-import { DEMO_CREDENTIALS } from "@/lib/auth/mock-auth";
-import { AuthField } from "../_components/auth-field";
+import { Input } from "@/components/ui/input";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { useSignup } from "@/hooks/use-auth-mutations";
+import {
+  authResolver,
+  signupSchema,
+  PASSWORD_MIN_LENGTH,
+  type SignupInput,
+} from "@/lib/schemas/auth";
+import { demoDefaults, DEMO_CREDENTIALS } from "@/lib/auth/mock-auth";
 import { DemoHint } from "../_components/demo-hint";
 
 export default function SignupPage() {
   const t = useTranslations("auth.signup");
+  const vt = useTranslations("auth.validation");
   const router = useRouter();
-
   const signup = useSignup();
-  const googleAuth = useGoogleAuth();
-  const isBusy = signup.isPending || googleAuth.isPending;
 
-  const [name, setName] = useState(DEMO_CREDENTIALS.name);
-  const [email, setEmail] = useState(DEMO_CREDENTIALS.email);
-  const [password, setPassword] = useState(DEMO_CREDENTIALS.password);
+  const form = useForm<SignupInput>({
+    resolver: authResolver<SignupInput>(signupSchema, vt),
+    mode: "onBlur",
+    defaultValues: demoDefaults({
+      name: DEMO_CREDENTIALS.name,
+      email: DEMO_CREDENTIALS.email,
+      password: DEMO_CREDENTIALS.password,
+    }),
+  });
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
+  async function onSubmit(values: SignupInput) {
     try {
-      await signup.mutateAsync({ name, email, password });
+      await signup.mutateAsync(values);
       toast.success(t("success"), { description: t("successDescription") });
       router.push("/dashboard");
     } catch (error) {
-      toast.error(t("error"), { description: (error as Error).message });
-    }
-  }
-
-  async function handleGoogleSuccess() {
-    try {
-      await googleAuth.mutateAsync();
-      toast.success(t("success"));
-      router.push("/dashboard");
-    } catch (error) {
+      form.setError("root", { message: (error as Error).message });
       toast.error(t("error"), { description: (error as Error).message });
     }
   }
@@ -55,57 +62,65 @@ export default function SignupPage() {
 
       <DemoHint />
 
-      <div className="flex w-full justify-center">
-        <GoogleLogin
-          onSuccess={handleGoogleSuccess}
-          onError={() => toast.error(t("error"))}
-          size="large"
-        />
-      </div>
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <FormField
+            control={form.control}
+            name="name"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("nameLabel")}</FormLabel>
+                <FormControl>
+                  <Input type="text" autoComplete="name" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background px-2 text-muted-foreground">{t("orContinueWith")}</span>
-        </div>
-      </div>
+          <FormField
+            control={form.control}
+            name="email"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("emailLabel")}</FormLabel>
+                <FormControl>
+                  <Input type="email" autoComplete="email" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <AuthField
-          id="name"
-          type="text"
-          label={t("nameLabel")}
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          autoComplete="name"
-          required
-        />
-        <AuthField
-          id="email"
-          type="email"
-          label={t("emailLabel")}
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-          autoComplete="email"
-          required
-        />
-        <AuthField
-          id="password"
-          type="password"
-          label={t("passwordLabel")}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          autoComplete="new-password"
-          minLength={6}
-          required
-        />
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("passwordLabel")}</FormLabel>
+                <FormControl>
+                  <Input type="password" autoComplete="new-password" {...field} />
+                </FormControl>
+                {/* Stating the rule up front beats revealing it only on failure. */}
+                <FormDescription>
+                  {vt("passwordTooShort", { min: PASSWORD_MIN_LENGTH })}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-        <Button type="submit" className="w-full" disabled={isBusy}>
-          {signup.isPending ? t("submittingButton") : t("submitButton")}
-        </Button>
-      </form>
+          {form.formState.errors.root && (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {form.formState.errors.root.message}
+            </p>
+          )}
+
+          <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? t("submittingButton") : t("submitButton")}
+          </Button>
+        </form>
+      </Form>
 
       <p className="text-center text-sm text-muted-foreground">
         {t("hasAccountText")}{" "}

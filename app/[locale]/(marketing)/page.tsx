@@ -1,18 +1,35 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
+import { alternatesFor } from "@/lib/seo/alternates";
+import type { Locale } from "@/i18n/routing";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("metadata.pages.home");
-  return { title: t("title"), description: t("description") };
+type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "metadata.pages.home" });
+
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: alternatesFor("/", locale as Locale),
+  };
 }
 
 /**
  * Starter landing page. Replace this with your own marketing content — the
  * `(marketing)` layout gives it the header and footer.
  */
-export default async function HomePage() {
+export default async function HomePage({ params }: Props) {
+  const { locale } = await params;
+
+  // Without this the server-side `getTranslations` below opts the route into
+  // dynamic rendering, and the `generateStaticParams` on the locale segment
+  // stops paying off. Every page that translates on the server needs it.
+  setRequestLocale(locale);
+
   const t = await getTranslations("pages.home");
 
   return (

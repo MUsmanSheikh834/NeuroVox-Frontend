@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import { Github, Linkedin, Mail } from "lucide-react";
+import { Github, Linkedin, Mail } from "@/lib/icons/icons";
 import { cn } from "@/lib/tailwindUtils/utils";
 
 const SOCIAL_LINKS = [

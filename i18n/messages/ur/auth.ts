@@ -7,7 +7,6 @@ const auth = {
 
   // Login page
   login: {
-    orContinueWith: "یا اس کے ساتھ جاری رکھیں",
     title: "خوش آمدید",
     subtitle: "اپنے اکاؤنٹ میں لاگ ان کریں",
     emailLabel: "ای میل",
@@ -23,7 +22,6 @@ const auth = {
 
   // Signup page
   signup: {
-    orContinueWith: "یا اس کے ساتھ جاری رکھیں",
     title: "اکاؤنٹ بنائیں",
     subtitle: "شروع کرنے کے لیے سائن اپ کریں",
     nameLabel: "پورا نام",
@@ -84,7 +82,16 @@ const auth = {
 
   // Common validation messages
   validation: {
+    nameRequired: "نام درکار ہے",
+    nameTooLong: "نام زیادہ سے زیادہ 80 حروف کا ہو سکتا ہے",
+    emailRequired: "ای میل درکار ہے",
+    emailInvalid: "درست ای میل ایڈریس درج کریں",
+    passwordRequired: "پاس ورڈ درکار ہے",
+    passwordTooShort: "پاس ورڈ کم از کم {min} حروف کا ہونا چاہیے",
+    confirmPasswordRequired: "اپنے پاس ورڈ کی تصدیق کریں",
     passwordMismatch: "پاس ورڈ میل نہیں کھاتے",
+    otpRequired: "تصدیقی کوڈ درکار ہے",
+    otpInvalid: "4 ہندسوں کا کوڈ درج کریں",
   },
 
   // Common error messages

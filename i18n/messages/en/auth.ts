@@ -6,7 +6,6 @@ const auth = {
 
   // Login page
   login: {
-    orContinueWith: "Or continue with",
     title: "Welcome back",
     subtitle: "Log in to your account",
     emailLabel: "Email",
@@ -22,7 +21,6 @@ const auth = {
 
   // Signup page
   signup: {
-    orContinueWith: "Or continue with",
     title: "Create an account",
     subtitle: "Sign up to get started",
     nameLabel: "Full Name",
@@ -83,7 +81,16 @@ const auth = {
 
   // Common validation messages
   validation: {
+    nameRequired: "Name is required",
+    nameTooLong: "Name must be 80 characters or fewer",
+    emailRequired: "Email is required",
+    emailInvalid: "Enter a valid email address",
+    passwordRequired: "Password is required",
+    passwordTooShort: "Password must be at least {min} characters",
+    confirmPasswordRequired: "Confirm your password",
     passwordMismatch: "Passwords do not match",
+    otpRequired: "Verification code is required",
+    otpInvalid: "Enter the 4-digit code",
   },
 
   // Common error messages

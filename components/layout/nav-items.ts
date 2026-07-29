@@ -1,4 +1,4 @@
-import { BarChartIcon } from "@/lib/icons/icons";
+import { BarChart3 } from "@/lib/icons/icons";
 import type { Pathnames } from "@/i18n/routing";
 
 /**
@@ -16,7 +16,7 @@ export interface NavItem {
 }
 
 export const DASHBOARD_NAV: NavItem[] = [
-  { href: "/dashboard", labelKey: "dashboard", icon: BarChartIcon },
+  { href: "/dashboard", labelKey: "dashboard", icon: BarChart3 },
   // Add your routes here, e.g.:
   // { href: "/settings", labelKey: "settings", icon: SettingsIcon },
 ];

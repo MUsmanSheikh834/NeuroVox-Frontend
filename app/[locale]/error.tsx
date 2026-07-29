@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertIcon, RefreshIcon, HomeIcon } from "@/lib/icons/icons";
+import { AlertTriangle, RefreshCw, Home } from "@/lib/icons/icons";
 import { logger } from "@/logger/logger";
 
 interface ErrorProps {
@@ -27,11 +27,11 @@ export default function LocaleError({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <div className="grid min-h-screen place-items-center p-4">
+    <div className="grid min-h-dvh place-items-center p-4">
       <Card className="w-full max-w-lg">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-            <AlertIcon className="h-6 w-6 text-destructive" />
+            <AlertTriangle className="h-6 w-6 text-destructive" />
           </div>
           <CardTitle className="text-xl">{t("title")}</CardTitle>
         </CardHeader>
@@ -41,7 +41,7 @@ export default function LocaleError({ error, reset }: ErrorProps) {
 
           <div className="flex flex-col gap-2 sm:flex-row">
             <Button onClick={reset} className="flex-1">
-              <RefreshIcon className="me-2 h-4 w-4" />
+              <RefreshCw className="me-2 h-4 w-4" />
               {t("tryAgainButton")}
             </Button>
             <Button
@@ -49,7 +49,7 @@ export default function LocaleError({ error, reset }: ErrorProps) {
               className="flex-1"
               onClick={() => window.location.assign("/")}
             >
-              <HomeIcon className="me-2 h-4 w-4" />
+              <Home className="me-2 h-4 w-4" />
               {t("goHomeButton")}
             </Button>
           </div>

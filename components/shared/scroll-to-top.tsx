@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { ChevronUp } from "lucide-react";
+import { ChevronUp } from "@/lib/icons/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/tailwindUtils/utils";
 
@@ -48,7 +48,9 @@ export default function ScrollToTop({
   return (
     <div
       className={cn(
-        "scroll-to-top fixed bottom-8 right-8 z-50 transition-all duration-300",
+        // `end-8` rather than `right-8` so the button flips side in RTL locales
+        // without needing a direction-specific override.
+        "fixed bottom-8 end-8 z-50 transition-all duration-300",
         isVisible ? "translate-y-0 opacity-100" : "translate-y-16 opacity-0 pointer-events-none",
         className
       )}

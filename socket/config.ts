@@ -1,4 +1,5 @@
-// config.ts
+import { env } from "@/lib/env";
+
 export type SocketMode = "socketio" | "websocket";
 
 export interface SocketConfig {
@@ -20,9 +21,11 @@ export interface SocketConfig {
 }
 
 export const socketConfig: SocketConfig = {
-  mode: (process.env.NEXT_PUBLIC_SOCKET_MODE as SocketMode) || "socketio",
-  socketIOUrl: process.env.NEXT_PUBLIC_SOCKET_URL || "http://localhost:4000",
-  webSocketUrl: process.env.NEXT_PUBLIC_WS_URL || "ws://localhost:4000",
+  // Defaults and the mode enum are enforced in `lib/env.ts`, so no `||` fallback
+  // is needed here — a bad value fails the build instead of falling through.
+  mode: env.NEXT_PUBLIC_SOCKET_MODE,
+  socketIOUrl: env.NEXT_PUBLIC_SOCKET_URL,
+  webSocketUrl: env.NEXT_PUBLIC_WS_URL,
   autoConnect: true,
   reconnection: true,
   reconnectionAttempts: 5,

@@ -30,7 +30,7 @@ export default function GlobalError({ error, reset }: GlobalErrorProps) {
         style={{
           display: "grid",
           placeItems: "center",
-          minHeight: "100vh",
+          minHeight: "100dvh",
           margin: 0,
           fontFamily: "system-ui, sans-serif",
           textAlign: "center",

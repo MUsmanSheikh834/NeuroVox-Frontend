@@ -10,31 +10,56 @@ Built with TypeScript, React 19, Tailwind CSS 4, and the App Router.
 | Area         | Choice                                                      |
 | ------------ | ----------------------------------------------------------- |
 | Framework    | Next.js 16 (App Router, Turbopack)                          |
-| Styling      | Tailwind CSS 4 + shadcn/ui (~44 components)                 |
+| Styling      | Tailwind CSS 4 + shadcn/ui (25 curated components)          |
 | Client state | Zustand — session in memory, never `localStorage`           |
 | Server state | TanStack Query                                              |
-| Forms        | Plain controlled inputs — no form library                   |
+| Forms        | react-hook-form + zod, accessible `<Form>` primitives       |
 | i18n         | next-intl — English, Urdu, Arabic, with full RTL            |
 | Auth         | Mocked end-to-end; cookie session + middleware route guards |
 | Theming      | next-themes — light, dark, ocean                            |
-| HTTP         | Axios instance with interceptors (scaffolding, unused)      |
+| HTTP         | Typed `fetch` client — zod-parsed, works server + client    |
 | Logging      | Pino (browser + server safe)                                |
 | Testing      | Jest + Testing Library                                      |
 | Optional     | Firebase push notifications, Socket.IO / WebSocket clients  |
 
-**No backend required.** The whole auth journey runs against an in-app mock and
-every form is pre-filled — clone, `npm install`, `npm run dev`, and click
-straight through login, signup, and password reset.
+**No backend required.** The whole auth journey runs against an in-app mock, and
+in development every form is pre-filled — clone, `npm install`, `npm run dev`,
+and click straight through login, signup, and password reset.
 
 ## Getting started
 
 ```bash
+nvm use                      # or: fnm use — reads .nvmrc
 npm install
 cp .env.example .env.local   # then fill in the values you need
 npm run dev
 ```
 
 Open <http://localhost:3000> — you'll be redirected to `/en`.
+
+### Toolchain
+
+The Node and npm versions are pinned **in this folder**, not on your machine — nothing here
+depends on your global setup.
+
+| File / field                      | Pins                                                      |
+| --------------------------------- | --------------------------------------------------------- |
+| `.nvmrc` → `22`                   | `nvm use` / `fnm use` picks your newest installed Node 22 |
+| `package.json` → `engines.node`   | `>=22.0.0`, enforced at install time                      |
+| `package.json` → `packageManager` | `npm@10.9.3` — Corepack pins npm too                      |
+| `.npmrc` → `engine-strict=true`   | Makes `engines` a hard failure, not a warning             |
+| `.npmrc` → `save-exact=true`      | `npm install <pkg>` writes an exact version, no `^`       |
+
+`.nvmrc` holds the major only (`22`), not a patch. A pinned patch like `22.18.0` fails with
+`N/A: version not yet installed` for anyone on a different Node 22 build, and buys nothing —
+`package-lock.json` is what makes installs reproducible, not the Node patch level.
+
+On the wrong Node you get a clear install-time error rather than a confusing crash later:
+
+```
+npm error code EBADENGINE
+npm error engine Unsupported engine
+```
 
 ### Scripts
 
@@ -60,7 +85,7 @@ app/
     (marketing)/              Public pages — header + footer
     (dashboard)/              Authenticated pages — sidebar + header
     (auth)/                   Login, signup, forgot, otp, reset
-      _components/            AuthField, DemoHint (private, not routed)
+      _components/            DemoHint (private, not routed)
 components/
   ui/                         shadcn/ui primitives — pull from these
   layout/                     Header, sidebar, footer, nav config
@@ -68,8 +93,10 @@ components/
 stores/                       Zustand stores (auth, ui)
 hooks/                        useAuth, auth mutations, responsive helpers
 lib/
-  auth/                       Mock auth, reset-flow cookie, client guard
-  axios/                      Configured HTTP client (scaffolding)
+  auth/                       Mock auth, reset-flow cookie, shared types
+  api/                        Typed fetch client, errors, query keys
+  schemas/                    zod schemas shared by forms and the mock
+  seo/                        metadataBase, canonical + hreflang helpers
   security/                   CSP + security header construction
   cookie/ firebase/ fonts/ icons/ tailwindUtils/
 i18n/                         Routing, request config, message catalogues
@@ -119,12 +146,12 @@ The session lives in two places on purpose:
 - **Cookies** — what the middleware in `proxy.ts` can see, since it runs before
   any JavaScript does.
 
-`hooks/use-auth-mutations.ts` holds the login / signup / Google mutations; each
-one writes both places through a single `commitSession` helper.
+`hooks/use-auth-mutations.ts` holds the login and signup mutations; each one
+writes both places through a single `commitSession` helper.
 
-Route protection is in `proxy.ts`. `lib/auth/auth-guard.tsx` is a secondary,
-client-side guard for subtrees — useful when a session expires mid-session, but
-not a replacement for the middleware.
+Route protection is in `proxy.ts`, and only there. A client-side guard component
+would run after the page has already been sent, so it can hide UI but cannot
+protect anything — the middleware is the boundary.
 
 Nothing is persisted to `localStorage`. The store is in-memory and rehydrates
 from cookies on mount, so an XSS payload cannot read the token out of storage.
@@ -143,37 +170,67 @@ cookie managed in `lib/auth/auth-flow.ts`, so `/reset` can't be deep-linked.
 | Password | `password123`      |
 | OTP      | `1234`             |
 
-Google sign-in always succeeds. Each call has ~600ms of simulated latency so
-loading states are visible.
+Each call has ~600ms of simulated latency so loading states are visible.
 
 **To wire a real backend:** in `hooks/use-auth-mutations.ts`, replace each
-`mock*` call with a request through `lib/axios/axios-instance.ts` (already
-configured with token and 401 interceptors), then delete `lib/auth/mock-auth.ts`
-and the `DemoHint` component. Nothing else changes — the mutations already
-handle the session.
+export in `lib/auth/repository.ts` from `mockAuthRepository` to
+`httpAuthRepository`, then delete `lib/auth/mock-auth.ts` and the `DemoHint`
+component. Nothing else changes — and because `AuthRepository` is an interface,
+an endpoint you forgot is a build error rather than a runtime surprise.
 
-## Forms
+## Forms and validation
 
-There is no form library. The auth pages use controlled inputs and the browser's
-own validation:
+**react-hook-form + zod**, wired through the primitives in
+`components/ui/form.tsx`:
 
 ```tsx
-const [email, setEmail] = useState(DEMO_CREDENTIALS.email);
+const form = useForm<LoginInput>({
+  resolver: authResolver<LoginInput>(loginSchema, vt),
+  mode: "onBlur",
+  defaultValues: demoDefaults({ email: "", password: "" }),
+});
 
-<form onSubmit={handleSubmit}>
-  <AuthField
-    id="email"
-    type="email"
-    label={t("emailLabel")}
-    value={email}
-    onChange={(event) => setEmail(event.target.value)}
-    required
-  />
-</form>;
+<Form {...form}>
+  <form onSubmit={form.handleSubmit(onSubmit)} noValidate>
+    <FormField
+      control={form.control}
+      name="email"
+      render={({ field }) => (
+        <FormItem>
+          <FormLabel>{t("emailLabel")}</FormLabel>
+          <FormControl>
+            <Input type="email" autoComplete="email" {...field} />
+          </FormControl>
+          <FormMessage />
+        </FormItem>
+      )}
+    />
+  </form>
+</Form>;
 ```
 
-`AuthField` (in `app/[locale]/(auth)/_components/`) is just a `Label` + `Input`
-pair. Reach for a form library only when a screen actually needs one.
+Route every field through `FormField`. It is not a style preference: `FormItem`
+generates the ids and `FormControl` sets `aria-describedby` and `aria-invalid`,
+so the error is actually announced. An error rendered as a loose `<p>` beside an
+input is invisible to a screen reader.
+
+### Schemas
+
+`lib/schemas/auth.ts` holds one schema per form. The same schema validates the
+form _and_ `lib/auth/mock-auth.ts`, so the client and the "backend" cannot
+disagree about what a valid password is.
+
+Validation messages in a schema are **translation keys**, not sentences — a
+schema is built once at import time, when no locale exists. `authResolver`
+resolves them per render through `auth.validation`, so add a key to all three
+catalogues (the parity test will fail if you miss one).
+
+### Demo prefill
+
+`demoDefaults()` fills the forms with `DEMO_CREDENTIALS` in development and
+returns empty strings everywhere else, and `DemoHint` compiles out of a
+production build. This is gated in one place on purpose: the alternative is five
+forms that each need remembering before launch.
 
 ## Internationalisation
 
@@ -211,8 +268,8 @@ The other directives are unaffected and still do real work: `frame-ancestors
 'self'` (form exfiltration), plus `connect-src`/`img-src` allowlists.
 
 If you add a third-party script, add its origin to `script-src` — and test it,
-since runtime-injected scripts (like Google Identity Services) never appear in
-the initial HTML.
+since runtime-injected scripts never appear in the initial HTML and so are easy
+to miss until the feature is actually exercised.
 
 ## Accessibility
 
@@ -231,8 +288,6 @@ don't need them.
   `NEXT_PUBLIC_FIREBASE_*` env vars.
 - **Socket.IO / WebSocket** — `socket/`. Point it at your server and call it
   from a client component.
-- **Google OAuth** — already wired into the login and signup pages. Needs
-  `NEXT_PUBLIC_GOOGLE_CLIENT_ID`.
 
 ## Environment variables
 
@@ -243,8 +298,85 @@ one you need to get started is:
 NEXT_PUBLIC_API_BASE_URL=http://localhost:8000/api
 ```
 
-Everything else — Google OAuth, Firebase push, Socket.IO — is optional and the
-app runs without it.
+Everything else — Firebase push, Socket.IO — is optional and the app runs
+without it.
+
+## Data fetching
+
+`lib/api/client.ts` is a typed `fetch` wrapper that runs in Server Components
+_and_ the browser. Pass a zod schema and the response is validated at the
+boundary:
+
+```ts
+const posts = await apiFetch("/posts", {
+  query: { page: 1 },
+  schema: postListSchema,
+  next: { revalidate: 60, tags: ["posts"] },
+});
+```
+
+Every failure throws an `ApiError` with a `kind` (`network`, `timeout`, `auth`,
+`validation`, `client`, `server`, `parse`), so a caller can branch instead of
+string-matching a message. `isRetryable` is what the query client uses to decide
+whether to retry — a 422 never is.
+
+**The reference pattern** is on the dashboard: the Server Component prefetches
+into a per-request `QueryClient`, `HydrationBoundary` streams that cache to the
+browser, and `PostsTable` calls `useQuery` with the same key — so the first
+paint has data and there is no duplicate request. Keys come from
+`lib/api/query-keys.ts`; they must match exactly, which is why they are not
+written inline.
+
+## Environment variables
+
+`lib/env.ts` parses `process.env` with zod at import, and `next.config.mjs`
+imports it — so a missing or malformed variable fails **the build**, naming the
+variable, instead of surfacing as a runtime error in production:
+
+```
+Error: Invalid environment variables:
+  NEXT_PUBLIC_SITE_URL: must be an absolute URL, e.g. https://example.com
+```
+
+Read values from `env`, not `process.env`, so they are typed and defaulted in
+one place. Everything is currently `NEXT_PUBLIC_*`; when you add a server-only
+secret, put it in a separate schema — a `NEXT_PUBLIC_` variable is inlined into
+the client bundle and is therefore public.
+
+## SEO
+
+Handled centrally so it cannot drift from the routes:
+
+- `metadataBase` + a title template in the root layout
+- **hreflang** for all three locales plus `x-default`, built from
+  `routing.pathnames` by `lib/seo/alternates.ts`
+- `app/sitemap.ts` and `app/robots.ts`, also derived from the route config
+- `opengraph-image.tsx` — a social card rendered per locale at build time
+- Signed-in and mid-flow routes are `noindex` and disallowed in robots.txt
+
+Every route prerenders. If one flips to dynamic (`ƒ` in the build output), the
+usual cause is a server-side `getTranslations` in a layout or page that does not
+call `setRequestLocale` first.
+
+## Testing
+
+```bash
+npm test              # jest
+npm run test:coverage # with the coverage ratchet
+```
+
+`__tests__/test-utils.tsx` exports `renderWithProviders`, which wraps a
+component in the providers it actually runs under (next-intl with the real
+English catalogue, TanStack Query). Use it rather than bare `render` — a
+component calling `useTranslations` throws without it.
+
+Tests assert through accessible queries (`getByLabelText`, `getByRole`), so a
+broken label/input association fails the suite. `jest-axe` covers the mechanical
+a11y rules; it does not replace a keyboard pass.
+
+Coverage thresholds are a **ratchet**: they sit just below current coverage so a
+drop fails the build. Raise them as you add suites; do not lower them to make a
+red build green.
 
 ## Notes
 

@@ -3,8 +3,8 @@
 import { useTranslations } from "next-intl";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
-import { LogoutIcon } from "@/lib/icons/icons";
-import { useAuth } from "@/hooks/use-auth";
+import { LogOut } from "@/lib/icons/icons";
+import { useLogout } from "@/hooks/use-auth";
 import { SidebarNav } from "./sidebar-nav";
 
 interface MobileNavProps {
@@ -22,7 +22,7 @@ interface MobileNavProps {
  */
 export function MobileNav({ open, onOpenChange }: MobileNavProps) {
   const t = useTranslations("layout.sidebar");
-  const { logout } = useAuth();
+  const logout = useLogout();
 
   const close = () => onOpenChange(false);
 
@@ -45,7 +45,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
             }}
             className="w-full justify-start gap-3 text-muted-foreground hover:text-foreground"
           >
-            <LogoutIcon className="h-4 w-4 shrink-0" />
+            <LogOut className="h-4 w-4 shrink-0" />
             <span className="truncate">{t("logout")}</span>
           </Button>
         </div>

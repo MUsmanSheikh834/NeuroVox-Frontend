@@ -9,33 +9,33 @@ const metadata = {
   // Page-specific metadata
   pages: {
     home: {
-      title: "Home - Next.js Starter",
+      title: "Home",
       description: "Welcome to our modern Next.js starter template",
     },
     dashboard: {
-      title: "Dashboard - Next.js Starter",
+      title: "Dashboard",
       description: "Comprehensive dashboard with real-time metrics and analytics",
     },
     auth: {
       login: {
-        title: "Login - Next.js Starter",
+        title: "Login",
         description: "Sign in to your account",
       },
       signup: {
-        title: "Sign Up - Next.js Starter",
+        title: "Sign Up",
         description: "Create a new account",
       },
       forgot: {
-        title: "Forgot Password - Next.js Starter",
+        title: "Forgot Password",
         description: "Reset your password",
       },
     },
     error: {
-      title: "Error - Next.js Starter",
+      title: "Error",
       description: "An error occurred",
     },
     notFound: {
-      title: "Page Not Found - Next.js Starter",
+      title: "Page Not Found",
       description: "The page you're looking for doesn't exist",
     },
   },

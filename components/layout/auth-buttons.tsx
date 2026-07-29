@@ -4,7 +4,7 @@ import { memo } from "react";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { UserIcon, UsersIcon } from "@/lib/icons/icons";
+import { User, Users } from "@/lib/icons/icons";
 import { cn } from "@/lib/tailwindUtils/utils";
 
 interface AuthButtonsProps {
@@ -29,7 +29,7 @@ export const AuthButtons = memo(function AuthButtons({
           onClick={() => router.push("/login")}
           className="flex items-center"
         >
-          <UserIcon className="h-4 w-4 mr-2" aria-hidden="true" />
+          <User className="h-4 w-4 mr-2" aria-hidden="true" />
           {tAuth("login")}
         </Button>
         <Button
@@ -38,7 +38,7 @@ export const AuthButtons = memo(function AuthButtons({
           onClick={() => router.push("/signup")}
           className="flex items-center"
         >
-          <UsersIcon className="h-4 w-4 mr-2" aria-hidden="true" />
+          <Users className="h-4 w-4 mr-2" aria-hidden="true" />
           {tAuth("signup")}
         </Button>
       </div>
@@ -53,7 +53,7 @@ export const AuthButtons = memo(function AuthButtons({
         onClick={() => router.push("/login")}
         className="flex items-center"
       >
-        <UserIcon className="h-4 w-4 mr-2" aria-hidden="true" />
+        <User className="h-4 w-4 mr-2" aria-hidden="true" />
         {tAuth("login")}
       </Button>
       <Button
@@ -61,7 +61,7 @@ export const AuthButtons = memo(function AuthButtons({
         onClick={() => router.push("/signup")}
         className="flex items-center"
       >
-        <UsersIcon className="h-4 w-4 mr-2" aria-hidden="true" />
+        <Users className="h-4 w-4 mr-2" aria-hidden="true" />
         {tAuth("getStarted")}
       </Button>
     </div>

@@ -1,10 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight, LogoutIcon } from "@/lib/icons/icons";
+import { ChevronLeft, ChevronRight, LogOut } from "@/lib/icons/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/tailwindUtils/utils";
-import { useAuth } from "@/hooks/use-auth";
+import { useLogout } from "@/hooks/use-auth";
 import { useUiStore } from "@/stores/ui-store";
 import { SidebarNav } from "./sidebar-nav";
 
@@ -13,7 +13,7 @@ export function Sidebar({ className }: { className?: string }) {
   const t = useTranslations("layout.sidebar");
   const collapsed = useUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useUiStore((state) => state.toggleSidebar);
-  const { logout } = useAuth();
+  const logout = useLogout();
 
   return (
     <div className={cn("flex h-full flex-col border-e border-border/40 bg-background", className)}>
@@ -49,7 +49,7 @@ export function Sidebar({ className }: { className?: string }) {
             collapsed ? "justify-center px-0" : "justify-start gap-3"
           )}
         >
-          <LogoutIcon className="h-4 w-4 shrink-0" />
+          <LogOut className="h-4 w-4 shrink-0" />
           {!collapsed && <span className="truncate">{t("logout")}</span>}
         </Button>
       </div>

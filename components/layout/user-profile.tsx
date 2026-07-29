@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/tailwindUtils/utils";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth, useLogout } from "@/hooks/use-auth";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,21 +12,22 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { LogoutIcon } from "@/lib/icons/icons";
+import { LogOut } from "@/lib/icons/icons";
 
 /** "Ada Lovelace" → "AL", "ada@x.com" → "AD", otherwise "U". */
 function getInitials(name?: string, email?: string): string {
   const source = name?.trim() || email?.trim();
   if (!source) return "U";
 
-  const parts = source.split(/\s+/);
-  if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+  const [first, second] = source.split(/\s+/);
+  if (first && second) return `${first.charAt(0)}${second.charAt(0)}`.toUpperCase();
   return source.slice(0, 2).toUpperCase();
 }
 
 export function UserProfile({ className }: { className?: string }) {
   const t = useTranslations("layout.profile");
-  const { user, isAuthenticated, logout } = useAuth();
+  const { user, isAuthenticated } = useAuth();
+  const logout = useLogout();
 
   if (!isAuthenticated || !user) return null;
 
@@ -62,7 +63,7 @@ export function UserProfile({ className }: { className?: string }) {
 
         {/* Add profile/settings entries here once those routes exist. */}
         <DropdownMenuItem onClick={logout} className="cursor-pointer text-destructive">
-          <LogoutIcon className="me-2 h-4 w-4" />
+          <LogOut className="me-2 h-4 w-4" />
           {t("logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>

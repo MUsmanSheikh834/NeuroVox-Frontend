@@ -6,7 +6,6 @@ const auth = {
 
   // Login page
   login: {
-    orContinueWith: "أو تابع باستخدام",
     title: "مرحباً بك",
     subtitle: "سجّل الدخول إلى حسابك",
     emailLabel: "البريد الإلكتروني",
@@ -22,7 +21,6 @@ const auth = {
 
   // Signup page
   signup: {
-    orContinueWith: "أو تابع باستخدام",
     title: "إنشاء حساب",
     subtitle: "سجّل الآن للبدء",
     nameLabel: "الاسم الكامل",
@@ -83,7 +81,16 @@ const auth = {
 
   // Common validation messages
   validation: {
+    nameRequired: "الاسم مطلوب",
+    nameTooLong: "يجب ألا يزيد الاسم عن 80 حرفًا",
+    emailRequired: "البريد الإلكتروني مطلوب",
+    emailInvalid: "أدخل بريدًا إلكترونيًا صالحًا",
+    passwordRequired: "كلمة المرور مطلوبة",
+    passwordTooShort: "يجب أن تتكون كلمة المرور من {min} أحرف على الأقل",
+    confirmPasswordRequired: "أكّد كلمة المرور",
     passwordMismatch: "كلمتا المرور غير متطابقتين",
+    otpRequired: "رمز التحقق مطلوب",
+    otpInvalid: "أدخل الرمز المكوّن من 4 أرقام",
   },
 
   // Common error messages

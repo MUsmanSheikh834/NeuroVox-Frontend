@@ -1,5 +1,5 @@
 import Cookies from "js-cookie";
-import type { User } from "@/types/user";
+import type { User } from "@/lib/auth/types";
 
 /**
  * Cookies are what the middleware (`proxy.ts`) can see, so the session is
@@ -17,12 +17,15 @@ const AUTH_COOKIES = {
   userAvatar: "user_avatar",
 } as const;
 
-const isProduction = typeof window !== "undefined" && window.location.protocol === "https:";
+/** Whether the page is on HTTPS — not whether NODE_ENV is production. A cookie
+ * marked `secure` is silently dropped over plain HTTP, which would break local
+ * development. */
+const isSecureContext = typeof window !== "undefined" && window.location.protocol === "https:";
 
 const BASE_OPTIONS: Cookies.CookieAttributes = {
   expires: 7,
   path: "/",
-  secure: isProduction,
+  secure: isSecureContext,
 };
 
 /** Strict for the token — it should never ride along on cross-site requests. */

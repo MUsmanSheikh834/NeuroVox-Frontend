@@ -1,43 +1,57 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useForm } from "react-hook-form";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@/components/ui/button";
-import { clearAuthFlow } from "@/lib/auth/auth-flow";
-import { DEMO_CREDENTIALS, mockResetPassword } from "@/lib/auth/mock-auth";
-import { AuthField } from "../_components/auth-field";
+import { Input } from "@/components/ui/input";
+import {
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { clearAuthFlow, getAuthFlow } from "@/lib/auth/auth-flow";
+import {
+  authResolver,
+  resetSchema,
+  PASSWORD_MIN_LENGTH,
+  type ResetInput,
+} from "@/lib/schemas/auth";
+import { useResetPassword } from "@/hooks/use-auth-mutations";
+import { demoDefaults, DEMO_CREDENTIALS } from "@/lib/auth/mock-auth";
 import { DemoHint } from "../_components/demo-hint";
 
 export default function ResetPage() {
   const t = useTranslations("auth.reset");
   const vt = useTranslations("auth.validation");
   const router = useRouter();
+  const resetPassword = useResetPassword();
 
-  const [password, setPassword] = useState(DEMO_CREDENTIALS.password);
-  const [confirmPassword, setConfirmPassword] = useState(DEMO_CREDENTIALS.password);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const form = useForm<ResetInput>({
+    resolver: authResolver<ResetInput>(resetSchema, vt),
+    mode: "onBlur",
+    defaultValues: demoDefaults({
+      password: DEMO_CREDENTIALS.password,
+      confirmPassword: DEMO_CREDENTIALS.password,
+    }),
+  });
 
-  const passwordsMatch = password === confirmPassword;
-
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-
-    if (!passwordsMatch) return;
-    setIsSubmitting(true);
-
+  async function onSubmit({ password }: ResetInput) {
     try {
-      await mockResetPassword(password);
+      await resetPassword.mutateAsync({ password, resetToken: getAuthFlow()?.resetToken });
 
       clearAuthFlow();
       toast.success(t("successMessage"));
       router.push("/login");
     } catch (error) {
+      form.setError("root", { message: (error as Error).message });
       toast.error(t("error"), { description: (error as Error).message });
-    } finally {
-      setIsSubmitting(false);
     }
   }
 
@@ -50,35 +64,52 @@ export default function ResetPage() {
 
       <DemoHint />
 
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <AuthField
-          id="password"
-          type="password"
-          label={t("newPasswordLabel")}
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-          autoComplete="new-password"
-          minLength={6}
-          required
-        />
-        <AuthField
-          id="confirmPassword"
-          type="password"
-          label={t("confirmPasswordLabel")}
-          value={confirmPassword}
-          onChange={(event) => setConfirmPassword(event.target.value)}
-          autoComplete="new-password"
-          minLength={6}
-          required
-          aria-invalid={!passwordsMatch}
-        />
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
+          <FormField
+            control={form.control}
+            name="password"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("newPasswordLabel")}</FormLabel>
+                <FormControl>
+                  <Input type="password" autoComplete="new-password" {...field} />
+                </FormControl>
+                <FormDescription>
+                  {vt("passwordTooShort", { min: PASSWORD_MIN_LENGTH })}
+                </FormDescription>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-        {!passwordsMatch && <p className="text-sm text-destructive">{vt("passwordMismatch")}</p>}
+          <FormField
+            control={form.control}
+            name="confirmPassword"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>{t("confirmPasswordLabel")}</FormLabel>
+                <FormControl>
+                  <Input type="password" autoComplete="new-password" {...field} />
+                </FormControl>
+                {/* The mismatch check is attached to this field in the schema,
+                    so it renders here rather than as a detached line. */}
+                <FormMessage />
+              </FormItem>
+            )}
+          />
 
-        <Button type="submit" className="w-full" disabled={isSubmitting || !passwordsMatch}>
-          {isSubmitting ? t("submittingButton") : t("submitButton")}
-        </Button>
-      </form>
+          {form.formState.errors.root && (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {form.formState.errors.root.message}
+            </p>
+          )}
+
+          <Button type="submit" className="w-full" disabled={form.formState.isSubmitting}>
+            {form.formState.isSubmitting ? t("submittingButton") : t("submitButton")}
+          </Button>
+        </form>
+      </Form>
 
       <p className="text-center text-sm text-muted-foreground">
         <Link href="/login" className="font-medium underline transition-colors hover:text-primary">

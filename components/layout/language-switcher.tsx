@@ -9,8 +9,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Globe, Check } from "lucide-react";
+import { Globe, Check } from "@/lib/icons/icons";
 import { cn } from "@/lib/tailwindUtils/utils";
+import type { Locale } from "@/i18n/routing";
 
 const locales = [
   {
@@ -39,11 +40,13 @@ export function LanguageSwitcher() {
   const pathname = usePathname();
   const t = useTranslations("common.languageSwitcher");
 
-  const currentLocale = locales.find((l) => l.code === locale) || locales[0];
+  const currentLocale = locales.find((l) => l.code === locale) ?? locales[0];
 
-  const handleLocaleChange = (newLocale: string) => {
-    // Navigate to the same path but with the new locale
-    router.replace(pathname as any, { locale: newLocale as any });
+  const handleLocaleChange = (newLocale: Locale) => {
+    // `usePathname` from `@/i18n/navigation` returns the locale-less pathname
+    // already typed against `routing.pathnames`, so it feeds straight back into
+    // `replace` — same route, different locale.
+    router.replace({ pathname }, { locale: newLocale });
   };
 
   return (

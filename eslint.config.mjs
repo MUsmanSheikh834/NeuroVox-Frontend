@@ -8,16 +8,27 @@ import prettier from "eslint-config-prettier";
  *
  * `prettier` goes last so its rule-disabling never fights the formatter.
  */
-export default [
+const config = [
   {
-    ignores: [".next/**", "node_modules/**", "build/**", "next-env.d.ts"],
+    ignores: [
+      ".next/**",
+      "node_modules/**",
+      "build/**",
+      "coverage/**",
+      "next-env.d.ts",
+      // Ships as-is to the browser; not part of the TypeScript program.
+      "public/**",
+    ],
   },
   ...coreWebVitals,
   ...typescript,
   prettier,
   {
     rules: {
-      "@typescript-eslint/no-explicit-any": "warn",
+      // An `any` silently disables every guarantee the rest of the config
+      // buys, so it fails the build rather than adding to a warning pile
+      // nobody reads. Reach for `unknown` plus a narrowing check instead.
+      "@typescript-eslint/no-explicit-any": "error",
       "@typescript-eslint/no-unused-vars": [
         "error",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
@@ -25,3 +36,5 @@ export default [
     },
   },
 ];
+
+export default config;

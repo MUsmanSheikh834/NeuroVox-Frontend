@@ -30,17 +30,12 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
 
-    // `accounts.google.com` is required: @react-oauth/google injects the Google
-    // Identity Services script at runtime, so it never appears in the initial
-    // HTML and is easy to miss when testing.
-    // Dev additionally needs 'unsafe-eval' for React Refresh / HMR.
-    "script-src": [
-      "'self'",
-      "'unsafe-inline'",
-      "https://accounts.google.com",
-      "https://apis.google.com",
-      ...(isDev ? ["'unsafe-eval'"] : []),
-    ],
+    // Dev needs 'unsafe-eval' for React Refresh / HMR.
+    //
+    // Adding a third-party script? Add its origin here *and test it* —
+    // runtime-injected scripts never appear in the initial HTML, so a missing
+    // origin only surfaces when the feature is actually exercised.
+    "script-src": ["'self'", "'unsafe-inline'", ...(isDev ? ["'unsafe-eval'"] : [])],
 
     // Next injects inline <style> for critical CSS and next/font.
     "style-src": ["'self'", "'unsafe-inline'"],
@@ -48,18 +43,17 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
     "img-src": ["'self'", "blob:", "data:", "https:"],
     "font-src": ["'self'", "data:"],
 
-    // Same-origin API plus Google (OAuth) and Firebase (push).
+    // Same-origin API plus Firebase (push). Drop the Firebase entries with the
+    // rest of `lib/firebase/` if you are not using push notifications.
     "connect-src": [
       "'self'",
-      "https://accounts.google.com",
       "https://*.googleapis.com",
       "https://*.firebaseio.com",
       "wss://*.firebaseio.com",
       ...(isDev ? ["ws:", "http://localhost:*"] : []),
     ],
 
-    // Google Identity Services renders its button in an iframe.
-    "frame-src": ["'self'", "https://accounts.google.com"],
+    "frame-src": ["'self'"],
     "worker-src": ["'self'", "blob:"],
 
     // The directives that actually stop the common injection paths.
@@ -88,8 +82,10 @@ export function staticSecurityHeaders(isDev: boolean): Record<string, string> {
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "X-DNS-Prefetch-Control": "on",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), browsing-topics=()",
-    // Required for the Google OAuth popup to talk back to the opener.
-    "Cross-Origin-Opener-Policy": "same-origin-allow-popups",
+    // Isolates this window's browsing context group from any window it opens.
+    // If you add an OAuth provider that talks back to its opener via a popup,
+    // relax this to `same-origin-allow-popups`.
+    "Cross-Origin-Opener-Policy": "same-origin",
     ...(isDev
       ? {}
       : { "Strict-Transport-Security": "max-age=63072000; includeSubDomains; preload" }),

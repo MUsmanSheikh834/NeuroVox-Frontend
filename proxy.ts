@@ -2,6 +2,7 @@ import { NextResponse, NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { buildContentSecurityPolicy, staticSecurityHeaders } from "./lib/security/csp";
+import { hasValidSession } from "./lib/auth/session";
 
 const intlMiddleware = createMiddleware(routing);
 
@@ -28,8 +29,9 @@ const LOCALE_PATTERN = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
 /** Split "/en/dashboard" into its locale and the locale-less pathname. */
 function parsePathname(pathname: string): { locale: string; route: string } {
   const match = pathname.match(LOCALE_PATTERN);
-  if (!match) return { locale: routing.defaultLocale, route: pathname };
-  return { locale: match[1], route: pathname.slice(match[0].length) || "/" };
+  const locale = match?.[1];
+  if (!match || !locale) return { locale: routing.defaultLocale, route: pathname };
+  return { locale, route: pathname.slice(match[0].length) || "/" };
 }
 
 function matches(route: string, patterns: string[]): boolean {
@@ -52,9 +54,12 @@ function readAuthFlowStep(request: NextRequest): string | null {
  * Order matters: auth redirects first (cheapest, and a redirect needs no CSP),
  * then security headers, then next-intl for the locale prefix.
  */
-export default function proxy(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const { locale, route } = parsePathname(request.nextUrl.pathname);
-  const isAuthenticated = Boolean(request.cookies.get("auth_token"));
+
+  // `hasValidSession` is the one place session validity is decided — see the
+  // note there about verifying a real JWT before going to production.
+  const isAuthenticated = await hasValidSession(request);
 
   const redirectTo = (target: string) =>
     NextResponse.redirect(new URL(`/${locale}${target}`, request.url));

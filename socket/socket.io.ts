@@ -1,6 +1,7 @@
 // lib/socket/socket.io.ts
 import { io, type Socket } from "socket.io-client";
 import { socketConfig } from "./config";
+import { env } from "@/lib/env";
 import { logger } from "@/logger/logger";
 
 let socket: Socket | null = null;
@@ -22,7 +23,7 @@ export function getSocketIO(): Socket {
       transports: socketConfig.transports,
       upgrade: socketConfig.upgrade,
       auth: {
-        token: process.env.NEXT_PUBLIC_SOCKET_TOKEN || "anonymous",
+        token: env.NEXT_PUBLIC_SOCKET_TOKEN ?? "anonymous",
       },
       extraHeaders: {
         "X-Client-Version": "1.0.0",

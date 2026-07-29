@@ -509,7 +509,6 @@ One over-generalized component with a `variant` prop controlling nine behaviors 
 │   └── utils.ts                  # cn() and genuinely generic helpers ONLY
 │
 ├── hooks/                        # genuinely shared hooks
-├── types/                        # global/ambient types, generated API types
 ├── test/                         # setup, MSW handlers, factories
 ├── e2e/
 ├── docs/adr/                     # architecture decision records

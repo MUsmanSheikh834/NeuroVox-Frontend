@@ -2,7 +2,7 @@
 
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { MenuIcon } from "@/lib/icons/icons";
+import { Menu } from "@/lib/icons/icons";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/tailwindUtils/utils";
 import { ThemeToggle } from "./theme-toggle";
@@ -41,7 +41,7 @@ export function SiteHeader({ className, onMenuClick }: SiteHeaderProps) {
               className="lg:hidden"
               aria-label={t("toggleMobileNavLabel")}
             >
-              <MenuIcon className="h-5 w-5" aria-hidden="true" />
+              <Menu className="h-5 w-5" aria-hidden="true" />
             </Button>
           )}
 
