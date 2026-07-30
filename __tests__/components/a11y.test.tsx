@@ -1,6 +1,6 @@
 import { axe, toHaveNoViolations } from "jest-axe";
 import { renderWithProviders } from "../test-utils";
-import LoginPage from "@/app/[locale]/(auth)/login/page";
+import { LoginForm } from "@/app/[locale]/(auth)/login/_components/login-form";
 import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { FileText } from "@/lib/icons/icons";
@@ -22,8 +22,8 @@ jest.mock("sonner", () => ({ toast: { success: jest.fn(), error: jest.fn() } }))
  * manual keyboard pass rather than replacing it.
  */
 describe("accessibility", () => {
-  it("login page has no violations", async () => {
-    const { container } = renderWithProviders(<LoginPage />);
+  it("login form has no violations", async () => {
+    const { container } = renderWithProviders(<LoginForm />);
     expect(await axe(container)).toHaveNoViolations();
   });
 

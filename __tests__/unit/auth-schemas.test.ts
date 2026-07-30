@@ -6,6 +6,7 @@ import {
   resetSchema,
   PASSWORD_MIN_LENGTH,
   NAME_MAX_LENGTH,
+  OTP_LENGTH,
 } from "@/lib/schemas/auth";
 import messages from "@/i18n/messages/en/index";
 
@@ -74,11 +75,20 @@ describe("auth schemas", () => {
   });
 
   describe("otpSchema", () => {
-    it("accepts exactly four digits", () => {
-      expect(otpSchema.safeParse({ code: "1234" }).success).toBe(true);
+    // Derived from the constant rather than hardcoded, so changing OTP_LENGTH
+    // moves the test with the schema instead of breaking it.
+    const valid = "1".repeat(OTP_LENGTH);
+
+    it(`accepts exactly ${OTP_LENGTH} digits`, () => {
+      expect(otpSchema.safeParse({ code: valid }).success).toBe(true);
     });
 
-    it.each(["123", "12345", "12a4", ""])("rejects %p", (code) => {
+    it.each([
+      valid.slice(1), // one short
+      `${valid}1`, // one long
+      `${valid.slice(1)}a`, // right length, not all digits
+      "",
+    ])("rejects %p", (code) => {
       expect(otpSchema.safeParse({ code }).success).toBe(false);
     });
   });

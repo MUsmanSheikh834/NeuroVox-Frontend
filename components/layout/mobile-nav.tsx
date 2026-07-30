@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import { LogOut } from "@/lib/icons/icons";
-import { useLogout } from "@/hooks/use-auth";
+import { useLogout } from "@/server-states/hooks/use-auth";
 import { SidebarNav } from "./sidebar-nav";
 
 interface MobileNavProps {

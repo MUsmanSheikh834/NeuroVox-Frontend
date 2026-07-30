@@ -2,7 +2,7 @@
 
 import { createContext, useContext, useEffect, useRef, type ReactNode } from "react";
 import { useNotifications, type UseNotificationsReturn } from "@/hooks/use-notifications";
-import { useIsAuthenticated } from "@/stores/auth-store";
+import { useIsAuthenticated } from "@/server-states/store/auth-store";
 
 const FirebaseNotificationContext = createContext<UseNotificationsReturn | null>(null);
 

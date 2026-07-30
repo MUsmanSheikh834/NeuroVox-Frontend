@@ -21,10 +21,10 @@ Violations of these are findings even when the code otherwise works:
 
 - Layout is chosen by route group (`(marketing)`, `(dashboard)`, `(auth)`), never by runtime
   state
-- Client state → Zustand (`stores/`); server state → TanStack Query. No Redux, no new context
+- Client state → Zustand (`server-states/store/`); server state → TanStack Query. No Redux, no new context
   providers for data
-- Auth forms use plain controlled inputs. There is no form library — do not suggest adding one
-  unless the diff genuinely needs it
+- Auth forms use react-hook-form with zod resolvers (`lib/schemas/`, `components/ui/form.tsx`).
+  Flag hand-rolled `useState` form state in new forms as a should-fix
 - Every route is declared in `i18n/routing.ts`; an undeclared route breaks the typed `Link`
 - RTL correctness: logical properties only (`ms-`, `me-`, `ps-`, `pe-`, `border-s`, `border-e`).
   Flag every `left`/`right`/`ml-`/`mr-` in layout code

@@ -1,7 +1,7 @@
 "use client";
 
 import { create } from "zustand";
-import type { User } from "@/lib/auth/types";
+import type { User } from "../types";
 
 /**
  * Session state.

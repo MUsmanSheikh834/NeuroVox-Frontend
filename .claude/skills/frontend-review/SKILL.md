@@ -23,23 +23,23 @@ If the diff is empty, ask what to review rather than sweeping the whole repo.
 2. **Load only the handbook sections the diff touches.** Each topic file ends with a
    `## Checklist`; that is the review prompt. Do not read all 16 files.
 
-   | Diff touches                          | Read                     |
-   | ------------------------------------- | ------------------------ |
-   | Any `.tsx` with interaction or markup | `12-accessibility.md`    |
-   | `proxy.ts`, cookies, auth, headers    | `09-security.md`         |
-   | Components, hooks, effects            | `03-react.md`            |
-   | `app/**`, layouts, routing, metadata  | `04-nextjs.md`           |
-   | `stores/**`, TanStack Query, context  | `07-state-management.md` |
-   | Images, fonts, imports, bundle size   | `08-performance.md`      |
-   | Tailwind, `globals.css`, layout CSS   | `05-css.md`              |
-   | `__tests__/**`                        | `10-testing.md`          |
-   | Types, generics, `any`                | `02-typescript.md`       |
+   | Diff touches                                      | Read                     |
+   | ------------------------------------------------- | ------------------------ |
+   | Any `.tsx` with interaction or markup             | `12-accessibility.md`    |
+   | `proxy.ts`, cookies, auth, headers                | `09-security.md`         |
+   | Components, hooks, effects                        | `03-react.md`            |
+   | `app/**`, layouts, routing, metadata              | `04-nextjs.md`           |
+   | `server-states/store/**`, TanStack Query, context | `07-state-management.md` |
+   | Images, fonts, imports, bundle size               | `08-performance.md`      |
+   | Tailwind, `globals.css`, layout CSS               | `05-css.md`              |
+   | `__tests__/**`                                    | `10-testing.md`          |
+   | Types, generics, `any`                            | `02-typescript.md`       |
 
 3. **Check against this codebase's actual conventions**, which override the handbook where they
    differ (see `.claude/README.md`):
    - Layout comes from route groups, never runtime state
    - Zustand for client state, TanStack Query for server state — no Redux
-   - Plain controlled inputs — no form library
+   - Forms use react-hook-form + zod (`lib/schemas/`) — not hand-rolled `useState`
    - Every route must be declared in `i18n/routing.ts`
    - RTL: logical properties (`ms-`, `me-`, `ps-`, `pe-`, `border-s`, `border-e`) — never
      `left`/`right`

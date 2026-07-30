@@ -1,4 +1,4 @@
-import { cn } from "@/lib/tailwindUtils/utils";
+import { cn } from "@/lib/tailwind-utils/utils";
 
 /**
  * Placeholder block for content that has not arrived yet.

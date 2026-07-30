@@ -52,5 +52,37 @@ export function renderWithProviders(
   return { ...render(ui, { wrapper: Wrapper, ...options }), queryClient };
 }
 
+/**
+ * Stub the network, not the service module.
+ *
+ * The alternative — `jest.mock("@/server-states/services/auth")` — asserts that a component
+ * called a function, which is the least interesting part. Replacing `fetch` keeps
+ * the real client in the path, so URL building, headers and zod parsing are all
+ * still under test, and a broken `endpoints.ts` entry actually fails something.
+ *
+ * `installFetchMock()` belongs in a `beforeEach`; the returned mock is reset for
+ * you between tests.
+ */
+export const fetchMock = jest.fn<Promise<Response>, [string, RequestInit]>();
+
+export function installFetchMock(): typeof fetchMock {
+  fetchMock.mockReset();
+  // Default: fail loudly. A test that forgets to set a response should say so,
+  // not hang until the client's 15s timeout fires.
+  fetchMock.mockRejectedValue(new Error("fetch was called with no mocked response"));
+  global.fetch = fetchMock as unknown as typeof global.fetch;
+  return fetchMock;
+}
+
+/** Build a `Response` the typed client will accept. */
+export function jsonResponse(body: unknown, status = 200): Response {
+  return {
+    ok: status >= 200 && status < 300,
+    status,
+    headers: new Headers(),
+    json: async () => body,
+  } as Response;
+}
+
 export * from "@testing-library/react";
 export { default as userEvent } from "@testing-library/user-event";

@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { useQuery, keepPreviousData } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
-import { fetchPosts } from "@/lib/api/posts";
-import { queryKeys } from "@/lib/api/query-keys";
+import { fetchPosts } from "@/server-states/services/posts";
+import { queryKeys } from "@/server-states/query-keys";
 import {
   Table,
   TableBody,
@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/shared/empty-state";
 import { ChevronLeft, ChevronRight, FileText } from "@/lib/icons/icons";
-import { isApiError } from "@/lib/api/errors";
+import { apiErrorKey } from "@/server-states/error-message";
 
 const PER_PAGE = 10;
 
@@ -33,6 +33,7 @@ const PER_PAGE = 10;
  */
 export function PostsTable() {
   const t = useTranslations("dashboard.posts");
+  const at = useTranslations("api");
   const [page, setPage] = useState(1);
 
   const { data, isPending, isError, error, isPlaceholderData } = useQuery({
@@ -54,11 +55,7 @@ export function PostsTable() {
 
   if (isError) {
     return (
-      <EmptyState
-        icon={FileText}
-        title={t("errorTitle")}
-        description={isApiError(error) ? error.message : t("errorDescription")}
-      />
+      <EmptyState icon={FileText} title={t("errorTitle")} description={at(apiErrorKey(error))} />
     );
   }
 

@@ -10,6 +10,8 @@ const layout = {
     logoText: "لوحة التحكم",
     toggleSidebarLabel: "تبديل الشريط الجانبي",
     toggleMobileNavLabel: "تبديل التنقل في الجوال",
+    searchPlaceholder: "ابحث…",
+    searchLabel: "بحث",
   },
 
   // سائیڈ بار کمپوننٹ

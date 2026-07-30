@@ -24,8 +24,8 @@ the data shape, ask **now** — a wrong guess here wastes both agents.
 **2. Check what exists.** `Grep`/`Glob` for the feature name. If it already exists, say so and
 ask whether to extend or replace before spending anything.
 
-**3. Write the contract.** Create `lib/<feature>/types.ts` yourself — types live co-located with
-the feature that owns them, never in a root `types/` directory. This is the single shared artifact
+**3. Write the contract.** Create `server-states/services/<feature>-types.ts` yourself — types live
+beside the service that produces them, never in a root `types/` directory. This is the single shared artifact
 both agents import and **neither may edit**:
 
 ```ts
@@ -41,7 +41,8 @@ agents will code against, e.g.:
 ```
 useProjects()        -> { data: Project[] }
 useCreateProject()   -> mutateAsync(CreateProjectInput) -> Project
-lib/projects/mock-projects.ts exports DEMO_PROJECTS
+server-states/services/projects.ts   exports fetchProjects, createProject
+server-states/endpoints.ts  gains projects: { list, create }
 ```
 
 Put this verbatim into both agent prompts. This is what makes parallel work converge.
@@ -53,10 +54,10 @@ Put this verbatim into both agent prompts. This is what makes parallel work conv
 Dispatch **both agents in a single message with two Agent tool calls** — that is what makes them
 run concurrently. Two separate messages run them in sequence and waste the parallelism.
 
-| Agent         | Builds                             | Owns exclusively                                               |
-| ------------- | ---------------------------------- | -------------------------------------------------------------- |
-| `feature-ui`  | pages, components, i18n messages   | `app/**`, `components/**`, `i18n/messages/**`                  |
-| `feature-api` | mock module + TanStack Query hooks | `lib/<feature>/**` _except `types.ts`_, `hooks/use-<feature>*` |
+| Agent         | Builds                                | Owns exclusively                                                                                     |
+| ------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `feature-ui`  | pages, components, i18n messages      | `app/**`, `components/**`, `i18n/messages/**`                                                        |
+| `feature-api` | service module + TanStack Query hooks | `server-states/services/<feature>.ts`, `endpoints.ts` (append), `server-states/hooks/use-<feature>*` |
 
 The contract sits inside `feature-api`'s own directory but belongs to neither agent. Say so
 explicitly in its prompt, or it will "fix" the contract mid-flight and desync the UI.
@@ -64,7 +65,7 @@ explicitly in its prompt, or it will "fix" the contract mid-flight and desync th
 Give each agent:
 
 - the scope from Phase 0
-- the contract path (`lib/<feature>/types.ts`) and the verbatim seam definition
+- the contract path (`server-states/services/<feature>-types.ts`) and the verbatim seam definition
 - the reminder that the other half is being written concurrently, so type errors pointing at the
   other agent's files are expected and not theirs to fix
 

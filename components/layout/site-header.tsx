@@ -4,12 +4,12 @@ import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
 import { Menu } from "@/lib/icons/icons";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/tailwindUtils/utils";
+import { cn } from "@/lib/tailwind-utils/utils";
 import { ThemeToggle } from "./theme-toggle";
 import { UserProfile } from "./user-profile";
 import { LanguageSwitcher } from "./language-switcher";
 import { AuthButtons } from "./auth-buttons";
-import { useAuth } from "@/hooks/use-auth";
+import { useAuth } from "@/server-states/hooks/use-auth";
 import { HEADER_HEIGHT } from "./types/layout";
 
 interface SiteHeaderProps {

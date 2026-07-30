@@ -3,10 +3,10 @@
 import { useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { useAuthStore } from "@/stores/auth-store";
+import { useAuthStore } from "../store/auth-store";
 import { getUserFromCookies, removeAuthCookies, getToken } from "@/lib/cookie/cookie";
-import { userSchema } from "@/lib/auth/types";
-import type { User } from "@/lib/auth/types";
+import { userSchema } from "../types";
+import type { User } from "../types";
 
 interface UseAuthReturn {
   isAuthenticated: boolean;
@@ -19,7 +19,7 @@ interface UseAuthReturn {
  * Client-side auth state.
  *
  * Cookies are the durable session (nothing is kept in `localStorage` — see
- * `stores/auth-store.ts`), so on mount this reads them once into the store.
+ * `server-states/store/auth-store.ts`), so on mount this reads them once into the store.
  * Route protection proper lives in `proxy.ts`; this hook only drives UI.
  *
  * Reading state and *performing* logout are deliberately separate — see

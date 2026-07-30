@@ -3,7 +3,7 @@
 import { usePathname } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { useTranslations } from "next-intl";
-import { cn } from "@/lib/tailwindUtils/utils";
+import { cn } from "@/lib/tailwind-utils/utils";
 import { DASHBOARD_NAV } from "./nav-items";
 
 interface SidebarNavProps {

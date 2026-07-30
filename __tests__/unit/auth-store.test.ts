@@ -1,5 +1,5 @@
-import { useAuthStore } from "@/stores/auth-store";
-import type { User } from "@/lib/auth/types";
+import { useAuthStore } from "@/server-states/store/auth-store";
+import type { User } from "@/server-states/types";
 
 const USER: User = { id: "u1", name: "Ada", email: "ada@example.com" };
 

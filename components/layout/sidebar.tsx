@@ -3,9 +3,9 @@
 import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight, LogOut } from "@/lib/icons/icons";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/tailwindUtils/utils";
-import { useLogout } from "@/hooks/use-auth";
-import { useUiStore } from "@/stores/ui-store";
+import { cn } from "@/lib/tailwind-utils/utils";
+import { useLogout } from "@/server-states/hooks/use-auth";
+import { useUiStore } from "@/server-states/store/ui-store";
 import { SidebarNav } from "./sidebar-nav";
 
 /** Desktop sidebar. The mobile equivalent is `MobileNav`. */

@@ -1,5 +1,13 @@
-import { renderWithProviders, screen, userEvent, waitFor } from "../test-utils";
-import LoginPage from "@/app/[locale]/(auth)/login/page";
+import {
+  fetchMock,
+  installFetchMock,
+  jsonResponse,
+  renderWithProviders,
+  screen,
+  userEvent,
+  waitFor,
+} from "../test-utils";
+import { LoginForm } from "@/app/[locale]/(auth)/login/_components/login-form";
 
 const push = jest.fn();
 
@@ -20,13 +28,14 @@ jest.mock("sonner", () => ({
  * test fails if the label/input association breaks, which is exactly the
  * regression a snapshot test would miss.
  */
-describe("LoginPage", () => {
+describe("LoginForm", () => {
   beforeEach(() => {
     push.mockClear();
+    installFetchMock();
   });
 
   it("renders the form with accessible labels", () => {
-    renderWithProviders(<LoginPage />);
+    renderWithProviders(<LoginForm />);
 
     expect(screen.getByRole("heading", { level: 1, name: /welcome back/i })).toBeInTheDocument();
     // Fails if `FormLabel`'s htmlFor no longer matches `FormControl`'s id.
@@ -37,7 +46,7 @@ describe("LoginPage", () => {
 
   it("shows a translated validation error for a malformed email", async () => {
     const user = userEvent.setup();
-    renderWithProviders(<LoginPage />);
+    renderWithProviders(<LoginForm />);
 
     await user.type(screen.getByLabelText(/email/i), "not-an-email");
     await user.click(screen.getByRole("button", { name: /login/i }));
@@ -56,7 +65,7 @@ describe("LoginPage", () => {
 
   it("associates the error with the field for screen readers", async () => {
     const user = userEvent.setup();
-    renderWithProviders(<LoginPage />);
+    renderWithProviders(<LoginForm />);
 
     const email = screen.getByLabelText(/email/i);
     await user.type(email, "nope");
@@ -74,24 +83,60 @@ describe("LoginPage", () => {
     );
   });
 
-  it("does not prefill credentials outside development", () => {
-    // NODE_ENV is "test" under Jest, so `demoDefaults` returns empty strings —
-    // the same branch production takes.
-    renderWithProviders(<LoginPage />);
+  it("starts with empty fields and no demo credentials anywhere", () => {
+    // There is no demo mode: the form is empty in every environment, and no
+    // credentials are printed on the page. Guards the regression of a starter
+    // shipping a password typed into its own login box.
+    renderWithProviders(<LoginForm />);
 
     expect(screen.getByLabelText(/email/i)).toHaveValue("");
     expect(screen.getByLabelText(/password/i)).toHaveValue("");
-    expect(screen.queryByText(/demo@example\.com/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/password123/)).not.toBeInTheDocument();
   });
 
   it("submits valid credentials and redirects", async () => {
     const user = userEvent.setup();
-    renderWithProviders(<LoginPage />);
+    // Stubbed at the network boundary rather than mocking the service module, so
+    // the assertion covers the real client: URL building, headers, zod parsing.
+    fetchMock.mockResolvedValue(
+      jsonResponse({
+        token: "token-abc",
+        user: { id: "usr_1", name: "Ada", email: "ada@example.com" },
+      })
+    );
 
-    await user.type(screen.getByLabelText(/email/i), "demo@example.com");
+    renderWithProviders(<LoginForm />);
+
+    await user.type(screen.getByLabelText(/email/i), "ada@example.com");
     await user.type(screen.getByLabelText(/password/i), "password123");
     await user.click(screen.getByRole("button", { name: /login/i }));
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/dashboard"), { timeout: 3000 });
+
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toContain("/auth/login");
+    expect(init.method).toBe("POST");
+  });
+
+  it("shows a translated message when the credentials are rejected", async () => {
+    const user = userEvent.setup();
+    // A 401 on this endpoint means "wrong password", not "session expired" — the
+    // page overrides the generic `auth` copy, and this is what pins that.
+    fetchMock.mockResolvedValue(jsonResponse({ message: "Unauthorized" }, 401));
+
+    renderWithProviders(<LoginForm />);
+
+    await user.type(screen.getByLabelText(/email/i), "ada@example.com");
+    await user.type(screen.getByLabelText(/password/i), "wrong-password");
+    await user.click(screen.getByRole("button", { name: /login/i }));
+
+    const alert = await screen.findByText(/invalid email or password/i, undefined, {
+      timeout: 3000,
+    });
+    expect(alert).toBeInTheDocument();
+
+    // The server's own wording must not reach the user.
+    expect(screen.queryByText(/Unauthorized/)).not.toBeInTheDocument();
+    expect(push).not.toHaveBeenCalled();
   });
 });

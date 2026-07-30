@@ -1,9 +1,4 @@
 const auth = {
-  demo: {
-    title: "Demo mode",
-    description: "Every form is pre-filled and runs against an in-app mock — no backend needed.",
-  },
-
   // Login page
   login: {
     title: "Welcome back",
@@ -17,6 +12,7 @@ const auth = {
     forgotLink: "Forgot your password?",
     success: "Logged in",
     error: "Login failed",
+    invalidCredentials: "Invalid email or password",
   },
 
   // Signup page
@@ -61,6 +57,7 @@ const auth = {
     verifiedMessage: "Verified successfully",
     verifiedDescription: "Your code has been verified successfully.",
     verificationFailed: "Verification failed",
+    invalidCode: "That code isn't valid. Check it and try again.",
     resendSuccess: "Code resent",
     resendSuccessDescription: "A new verification code has been sent to your email.",
     resendFailed: "Failed to resend code",
@@ -90,18 +87,7 @@ const auth = {
     confirmPasswordRequired: "Confirm your password",
     passwordMismatch: "Passwords do not match",
     otpRequired: "Verification code is required",
-    otpInvalid: "Enter the 4-digit code",
-  },
-
-  // Common error messages
-  errors: {
-    loginFailed: "Login failed. Please check your credentials.",
-    signupFailed: "Sign up failed. Please try again.",
-    resetFailed: "Failed to send reset link. Please try again.",
-    verificationFailed: "Verification failed. Please try again.",
-    passwordResetFailed: "Password reset failed. Please try again.",
-    networkError: "Network error. Please check your connection.",
-    serverError: "Server error. Please try again later.",
+    otpInvalid: "Enter the {length}-digit code",
   },
 
   // Auth buttons and navigation

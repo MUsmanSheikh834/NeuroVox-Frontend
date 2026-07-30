@@ -15,9 +15,10 @@ import { z } from "zod";
  *
  * ## Why every variable is NEXT_PUBLIC_
  *
- * This starter has no server-only secrets yet: the auth backend is mocked and
- * there are no API routes holding credentials. When you add one, put it in a
- * separate `serverSchema` below and parse it only when `typeof window ===
+ * This is a frontend app with no route handlers, so nothing here runs on a
+ * server holding credentials — every value below is a URL or a public key, and
+ * every one is safe to ship to the browser. If you add a server-only secret, put
+ * it in a separate `serverSchema` below and parse it only when `typeof window ===
  * "undefined"` — a secret in a `NEXT_PUBLIC_` variable is inlined into the
  * JavaScript bundle and is therefore public, whatever it is named.
  */

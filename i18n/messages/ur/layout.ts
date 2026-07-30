@@ -10,6 +10,8 @@ const layout = {
     logoText: "ڈیش بورڈ",
     toggleSidebarLabel: "سائیڈ بار تبدیل کریں",
     toggleMobileNavLabel: "موبائل نیویگیشن تبدیل کریں",
+    searchPlaceholder: "تلاش کریں…",
+    searchLabel: "تلاش",
   },
 
   // سائیڈ بار کمپوننٹ

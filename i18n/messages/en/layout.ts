@@ -10,6 +10,8 @@ const layout = {
     logoText: "Next Boiler",
     toggleSidebarLabel: "Toggle sidebar",
     toggleMobileNavLabel: "Toggle mobile navigation",
+    searchPlaceholder: "Search…",
+    searchLabel: "Search",
   },
 
   sidebar: {

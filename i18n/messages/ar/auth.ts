@@ -1,9 +1,4 @@
 const auth = {
-  demo: {
-    title: "الوضع التجريبي",
-    description: "كل نموذج معبأ مسبقًا ويعمل مع محاكاة داخل التطبيق — لا حاجة إلى خادم.",
-  },
-
   // Login page
   login: {
     title: "مرحباً بك",
@@ -17,6 +12,7 @@ const auth = {
     forgotLink: "هل نسيت كلمة المرور؟",
     success: "تم تسجيل الدخول بنجاح",
     error: "فشل تسجيل الدخول",
+    invalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
   },
 
   // Signup page
@@ -61,6 +57,7 @@ const auth = {
     verifiedMessage: "تم التحقق بنجاح",
     verifiedDescription: "تم التحقق من الرمز الخاص بك بنجاح.",
     verificationFailed: "فشل التحقق",
+    invalidCode: "هذا الرمز غير صحيح. تحقّق منه وحاول مرة أخرى.",
     resendSuccess: "تم إرسال الرمز مرة أخرى",
     resendSuccessDescription: "تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.",
     resendFailed: "فشل إعادة إرسال الرمز",
@@ -90,18 +87,7 @@ const auth = {
     confirmPasswordRequired: "أكّد كلمة المرور",
     passwordMismatch: "كلمتا المرور غير متطابقتين",
     otpRequired: "رمز التحقق مطلوب",
-    otpInvalid: "أدخل الرمز المكوّن من 4 أرقام",
-  },
-
-  // Common error messages
-  errors: {
-    loginFailed: "فشل تسجيل الدخول. يرجى التحقق من بياناتك.",
-    signupFailed: "فشل إنشاء الحساب. حاول مرة أخرى.",
-    resetFailed: "فشل إرسال رابط إعادة التعيين. حاول مرة أخرى.",
-    verificationFailed: "فشل التحقق. حاول مرة أخرى.",
-    passwordResetFailed: "فشل إعادة تعيين كلمة المرور. حاول مرة أخرى.",
-    networkError: "خطأ في الشبكة. يرجى التحقق من الاتصال.",
-    serverError: "خطأ في الخادم. يرجى المحاولة لاحقاً.",
+    otpInvalid: "أدخل الرمز المكوّن من {length} أرقام",
   },
 
   // Auth buttons and navigation

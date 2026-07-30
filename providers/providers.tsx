@@ -4,23 +4,21 @@ import { type PropsWithChildren } from "react";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { ThemeProvider } from "@/providers/theme-provider";
 import { FirebaseNotificationProvider } from "@/providers/firebase-notification-provider";
-import { GlobalLoadingProvider } from "@/contexts/global-loading-context";
-import GlobalLoader from "@/components/shared/global-loader";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { getQueryClient } from "@/lib/api/query-client";
+import { getQueryClient } from "@/server-states/query-client";
 
 /**
  * Client-side provider stack.
  *
- * State lives in Zustand stores (`stores/`), which need no provider — this
+ * State lives in Zustand stores (`server-states/store/`), which need no provider — this
  * tree only wires up things that genuinely require React context.
  */
 export default function Providers({ children }: PropsWithChildren) {
   // `getQueryClient` returns a per-request client on the server and a singleton
   // in the browser. It replaces the previous `useState` factory so that Server
   // Component prefetches and client queries share one cache — see
-  // `lib/api/query-client.ts`.
+  // `server-states/query-client.ts`.
   const queryClient = getQueryClient();
 
   return (
@@ -30,13 +28,10 @@ export default function Providers({ children }: PropsWithChildren) {
             starts its own delay timer and hover group, so per-instance
             providers make tooltips behave inconsistently across the app. */}
         <TooltipProvider delayDuration={200}>
-          <GlobalLoadingProvider>
-            <FirebaseNotificationProvider autoRequest={false}>
-              {children}
-              <GlobalLoader />
-              <Toaster />
-            </FirebaseNotificationProvider>
-          </GlobalLoadingProvider>
+          <FirebaseNotificationProvider autoRequest={false}>
+            {children}
+            <Toaster />
+          </FirebaseNotificationProvider>
         </TooltipProvider>
       </ThemeProvider>
     </QueryClientProvider>

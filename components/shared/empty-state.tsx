@@ -1,5 +1,5 @@
 import type { ComponentType, ReactNode } from "react";
-import { cn } from "@/lib/tailwindUtils/utils";
+import { cn } from "@/lib/tailwind-utils/utils";
 
 interface EmptyStateProps {
   icon?: ComponentType<{ className?: string }>;

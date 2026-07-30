@@ -10,7 +10,6 @@ const dashboard = {
     emptyTitle: "لا توجد مقالات بعد",
     emptyDescription: "ستظهر المقالات التي تنشئها هنا.",
     errorTitle: "تعذّر تحميل المقالات",
-    errorDescription: "حدث خطأ ما. أعد المحاولة بعد قليل.",
     pageStatus: "الصفحة {page} من {total}",
     previous: "السابق",
     next: "التالي",

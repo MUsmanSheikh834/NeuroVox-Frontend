@@ -1,8 +1,8 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { cn } from "@/lib/tailwindUtils/utils";
-import { useAuth, useLogout } from "@/hooks/use-auth";
+import { cn } from "@/lib/tailwind-utils/utils";
+import { useAuth, useLogout } from "@/server-states/hooks/use-auth";
 import {
   DropdownMenu,
   DropdownMenuContent,

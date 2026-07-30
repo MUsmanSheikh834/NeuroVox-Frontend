@@ -10,7 +10,6 @@ const dashboard = {
     emptyTitle: "ابھی کوئی پوسٹ نہیں",
     emptyDescription: "آپ کی بنائی ہوئی پوسٹس یہاں دکھائی دیں گی۔",
     errorTitle: "پوسٹس لوڈ نہیں ہو سکیں",
-    errorDescription: "کچھ غلط ہو گیا۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔",
     pageStatus: "صفحہ {page} از {total}",
     previous: "پچھلا",
     next: "اگلا",

@@ -29,14 +29,14 @@ const metadata = {
         title: "Forgot Password",
         description: "Reset your password",
       },
-    },
-    error: {
-      title: "Error",
-      description: "An error occurred",
-    },
-    notFound: {
-      title: "Page Not Found",
-      description: "The page you're looking for doesn't exist",
+      otp: {
+        title: "Verify Code",
+        description: "Enter the verification code we sent you",
+      },
+      reset: {
+        title: "Set a New Password",
+        description: "Choose a new password for your account",
+      },
     },
   },
 

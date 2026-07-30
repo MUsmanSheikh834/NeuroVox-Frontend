@@ -99,6 +99,12 @@ export default async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Skip Next internals, API routes and anything with a file extension.
+  // Skip Next internals, `/api/*`, and anything with a file extension.
+  //
+  // This app ships no route handlers — requests go to the backend named in
+  // `server-states/endpoints.ts` — so the `api` exclusion matches nothing today.
+  // It stays because without it, the first Route Handler anyone adds gets
+  // locale-redirected to `/en/api/...` instead of running. Keeping it costs
+  // nothing and removes a trap.
   matcher: ["/((?!_next|api|.*\\..*).*)"],
 };

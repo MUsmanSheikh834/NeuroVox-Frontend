@@ -1,10 +1,4 @@
 const auth = {
-  demo: {
-    title: "ڈیمو موڈ",
-    description:
-      "ہر فارم پہلے سے بھرا ہوا ہے اور ایپ کے اندر موک کے ساتھ چلتا ہے — بیک اینڈ کی ضرورت نہیں۔",
-  },
-
   // Login page
   login: {
     title: "خوش آمدید",
@@ -18,6 +12,7 @@ const auth = {
     forgotLink: "کیا آپ پاس ورڈ بھول گئے؟",
     success: "لاگ ان ہو گیا",
     error: "لاگ ان ناکام",
+    invalidCredentials: "ای میل یا پاس ورڈ غلط ہے",
   },
 
   // Signup page
@@ -62,6 +57,7 @@ const auth = {
     verifiedMessage: "کامیابی سے تصدیق ہو گئی",
     verifiedDescription: "آپ کا کوڈ کامیابی سے تصدیق ہو گیا ہے۔",
     verificationFailed: "تصدیق ناکام ہو گئی",
+    invalidCode: "یہ کوڈ درست نہیں ہے۔ اسے چیک کریں اور دوبارہ کوشش کریں۔",
     resendSuccess: "کوڈ دوبارہ بھیج دیا گیا",
     resendSuccessDescription: "ایک نیا تصدیقی کوڈ آپ کے ای میل پر بھیج دیا گیا ہے۔",
     resendFailed: "کوڈ دوبارہ بھیجنے میں ناکامی",
@@ -91,18 +87,7 @@ const auth = {
     confirmPasswordRequired: "اپنے پاس ورڈ کی تصدیق کریں",
     passwordMismatch: "پاس ورڈ میل نہیں کھاتے",
     otpRequired: "تصدیقی کوڈ درکار ہے",
-    otpInvalid: "4 ہندسوں کا کوڈ درج کریں",
-  },
-
-  // Common error messages
-  errors: {
-    loginFailed: "لاگ ان ناکام ہو گیا۔ براہ کرم اپنی تفصیلات چیک کریں۔",
-    signupFailed: "اکاؤنٹ بنانا ناکام ہو گیا۔ دوبارہ کوشش کریں۔",
-    resetFailed: "ری سیٹ لنک بھیجنے میں ناکامی۔ دوبارہ کوشش کریں۔",
-    verificationFailed: "تصدیق ناکام ہو گئی۔ دوبارہ کوشش کریں۔",
-    passwordResetFailed: "پاس ورڈ ری سیٹ ناکام ہو گیا۔ دوبارہ کوشش کریں۔",
-    networkError: "نیٹ ورک کی خرابی۔ براہ کرم اپنا کنکشن چیک کریں۔",
-    serverError: "سرور کی خرابی۔ براہ کرم بعد میں دوبارہ کوشش کریں۔",
+    otpInvalid: "{length} ہندسوں کا کوڈ درج کریں",
   },
 
   // Auth buttons and navigation

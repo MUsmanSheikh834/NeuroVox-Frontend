@@ -1,5 +1,5 @@
 import Cookies from "js-cookie";
-import type { User } from "@/lib/auth/types";
+import type { User } from "@/server-states/types";
 
 /**
  * Cookies are what the middleware (`proxy.ts`) can see, so the session is

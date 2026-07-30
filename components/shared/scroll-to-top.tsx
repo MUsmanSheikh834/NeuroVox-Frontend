@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { ChevronUp } from "@/lib/icons/icons";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/tailwindUtils/utils";
+import { cn } from "@/lib/tailwind-utils/utils";
 
 interface ScrollToTopProps {
   className?: string;

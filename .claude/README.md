@@ -17,8 +17,38 @@ Project-level Claude Code directory.
 - **[`skills/frontend-review/`](./skills/frontend-review/SKILL.md)** — audits code against the
   handbook checklists. Invoke with `/frontend-review`.
 
+- **[`skills/verify/`](./skills/verify/SKILL.md)** — runs the four auditors in parallel and
+  merges their findings. Invoke with `/verify`.
+
 - **[`agents/`](./agents/)** — the specialists the skills dispatch:
-  `feature-ui`, `feature-api`, `feature-state`, and the read-only `frontend-reviewer`.
+  - build: `feature-ui`, `feature-api`, `feature-state`
+  - review: `frontend-reviewer` (handbook checklists, read-only)
+  - verify: `toolchain-auditor`, `state-auditor`, `i18n-auditor`, `deadcode-auditor`
+    (all read-only)
+
+## `/verify` — the correctness gate
+
+```
+        ┌─ toolchain-auditor ──┐   tsc · eslint · prettier · jest · build
+        ├─ state-auditor ──────┤   Zustand · Query · hydration · leakage
+        ├─ i18n-auditor ───────┤   en/ur/ar parity · hardcoded strings · RTL
+        └─ deadcode-auditor ───┘   dangling imports · orphans · unused deps
+                   │                        ── parallel ──
+                   ▼
+             orchestrator            merge duplicates, re-rank, report
+```
+
+**Why four and not one.** Each auditor holds a different failure model in context. One agent asked
+to check everything checks the first thing well and the rest by pattern-matching. The overlap is
+deliberate: `toolchain-auditor` proves _that_ something is broken, the other three explain _why_
+and catch what no tool reports — a stale translation, a leaked store, an orphaned module.
+
+**Why read-only.** A dead-code deletion needs a human decision, and a report you can act on beats
+an edit you did not sanction. Ask for fixes after reading the report.
+
+**When not to use it.** For a handbook-style review of a diff, `/frontend-review` is cheaper and
+more focused. `/verify` is for "is anything actually broken?" — before a PR, after a refactor or
+file move.
 
 ## `/feature <name>` — the build pipeline
 
@@ -68,10 +98,10 @@ Production Example → Interview Notes → Checklist → References.
 The handbook surveys the wider frontend landscape; this repo deliberately uses a subset. Where
 they differ, **the codebase wins** — the handbook is reference material, not a specification.
 
-| Handbook discusses                 | This repo uses              |
-| ---------------------------------- | --------------------------- |
-| Redux / Jotai / signals            | Zustand + TanStack Query    |
-| React Hook Form / Zod / Formik     | Plain controlled inputs     |
-| Storybook, Playwright, Vitest      | Jest + Testing Library only |
-| Monorepo tooling                   | Single package              |
-| Server Actions + Data Access Layer | Mocked auth, no backend     |
+| Handbook discusses                 | This repo uses                         |
+| ---------------------------------- | -------------------------------------- |
+| Redux / Jotai / signals            | Zustand + TanStack Query               |
+| Formik / plain controlled inputs   | react-hook-form + zod (`lib/schemas/`) |
+| Storybook, Playwright, Vitest      | Jest + Testing Library only            |
+| Monorepo tooling                   | Single package                         |
+| Server Actions + Data Access Layer | Mocked auth, no backend                |

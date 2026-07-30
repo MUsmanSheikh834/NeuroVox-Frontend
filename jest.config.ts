@@ -6,7 +6,7 @@ const config: Config = {
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
   moduleNameMapper: {
     "^@/(.*)$": "<rootDir>/$1",
-    "\\.(css|less|sass|scss)$": "<rootDir>/__mocks__/styleMock.ts",
+    "\\.(css|less|sass|scss)$": "<rootDir>/__mocks__/style-mock.ts",
   },
   transform: {
     // Jest needs CommonJS; the project tsconfig targets ESM for the bundler.
@@ -38,7 +38,7 @@ const config: Config = {
     "components/**/*.{ts,tsx}",
     "hooks/**/*.{ts,tsx}",
     "lib/**/*.{ts,tsx}",
-    "stores/**/*.{ts,tsx}",
+    "server-states/**/*.{ts,tsx}",
     "i18n/**/*.ts",
     // Layouts, loading states and generated metadata are exercised by the build
     // and by end-to-end tests, not by unit tests; counting them only produces a
@@ -60,10 +60,10 @@ const config: Config = {
    */
   coverageThreshold: {
     global: {
-      statements: 22,
-      branches: 13,
-      functions: 10,
-      lines: 22,
+      statements: 30,
+      branches: 22,
+      functions: 16,
+      lines: 31,
     },
   },
 };

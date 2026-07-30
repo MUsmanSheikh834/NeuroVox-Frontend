@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import { Github, Linkedin, Mail } from "@/lib/icons/icons";
-import { cn } from "@/lib/tailwindUtils/utils";
+import { cn } from "@/lib/tailwind-utils/utils";
 
 const SOCIAL_LINKS = [
   { icon: Github, href: "https://github.com", labelKey: "githubLabel" },

@@ -7,7 +7,7 @@
  *   app/[locale]/(auth)/       → centred card
  *
  * Only the interactive bits (sidebar collapse, mobile drawer) live in client
- * state — see `stores/ui-store.ts`.
+ * state — see `server-states/store/ui-store.ts`.
  */
 
 export interface NavigationItem {

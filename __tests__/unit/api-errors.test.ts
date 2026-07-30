@@ -1,4 +1,4 @@
-import { ApiError, isApiError, kindForStatus } from "@/lib/api/errors";
+import { ApiError, isApiError, kindForStatus } from "@/server-states/errors";
 
 describe("kindForStatus", () => {
   it.each([

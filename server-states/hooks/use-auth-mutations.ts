@@ -2,9 +2,9 @@
 
 import { useMutation } from "@tanstack/react-query";
 import { setToken, setUserCookies } from "@/lib/cookie/cookie";
-import { useAuthStore } from "@/stores/auth-store";
-import { authRepository } from "@/lib/auth/repository";
-import type { AuthResponse } from "@/lib/auth/types";
+import { useAuthStore } from "../store/auth-store";
+import * as authService from "../services/auth";
+import type { AuthResponse } from "../types";
 import type { LoginInput, SignupInput } from "@/lib/schemas/auth";
 
 /**
@@ -23,39 +23,41 @@ function commitSession({ token, user }: AuthResponse) {
 }
 
 /*
- * Every call goes through `authRepository`, so switching from the mock to a
- * real backend is one line in `lib/auth/repository.ts` — nothing here changes.
+ * These hooks own the React-side concerns — pending state, `onSuccess`, cache
+ * invalidation. The requests themselves live in `server-states/services/auth.ts`, and the
+ * URLs it posts to live in `server-states/endpoints.ts`. Pointing the app at a
+ * different backend touches neither this file nor the forms that call it.
  */
 
 export function useLogin() {
   return useMutation({
-    mutationFn: (credentials: LoginInput) => authRepository.login(credentials),
+    mutationFn: (credentials: LoginInput) => authService.login(credentials),
     onSuccess: commitSession,
   });
 }
 
 export function useSignup() {
   return useMutation({
-    mutationFn: (credentials: SignupInput) => authRepository.signup(credentials),
+    mutationFn: (credentials: SignupInput) => authService.signup(credentials),
     onSuccess: commitSession,
   });
 }
 
 export function useRequestPasswordReset() {
   return useMutation({
-    mutationFn: (email: string) => authRepository.requestPasswordReset(email),
+    mutationFn: (email: string) => authService.requestPasswordReset(email),
   });
 }
 
 export function useVerifyOtp() {
   return useMutation({
-    mutationFn: (code: string) => authRepository.verifyOtp(code),
+    mutationFn: (code: string) => authService.verifyOtp(code),
   });
 }
 
 export function useResetPassword() {
   return useMutation({
     mutationFn: (input: { password: string; resetToken?: string }) =>
-      authRepository.resetPassword(input),
+      authService.resetPassword(input),
   });
 }

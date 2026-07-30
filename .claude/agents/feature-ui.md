@@ -22,7 +22,7 @@ Write only here:
   **Read it, import from it, never edit it.** If it is wrong, stop and report that instead of
   changing it.
 - `lib/**`, `hooks/**` — `feature-api` is writing these right now
-- `stores/**`, `proxy.ts`, `i18n/routing.ts` — `feature-state` wires these afterwards
+- `server-states/store/**`, `proxy.ts`, `i18n/routing.ts` — `feature-state` wires these afterwards
 
 Assume the data hooks named in your contract exist even if the files are absent while you work —
 they are being written concurrently. Import them at the paths the contract gives you. A

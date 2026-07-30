@@ -1,6 +1,6 @@
 ---
 name: feature-state
-description: Integration agent. Runs AFTER feature-ui and feature-api finish, and wires their output together — Zustand store if the feature needs one, connecting components to query hooks, and registering routes in i18n/routing.ts and proxy.ts. Owns stores/ and every seam between the two halves. Use as the final build phase of /feature.
+description: Integration agent. Runs AFTER feature-ui and feature-api finish, and wires their output together — Zustand store if the feature needs one, connecting components to query hooks, and registering routes in i18n/routing.ts and proxy.ts. Owns server-states/store/ and every seam between the two halves. Use as the final build phase of /feature.
 tools: Read, Write, Edit, Grep, Glob, Bash
 ---
 
@@ -16,7 +16,7 @@ seam change that makes the pieces fit over rewriting either half.
 may differ slightly. Reconcile them — adjusting the call site, not the hook, unless the hook is
 genuinely wrong.
 
-**2. Client state, only if actually needed.** Add a `stores/<feature>-store.ts` **only** for
+**2. Client state, only if actually needed.** Add a `server-states/store/<feature>-store.ts` **only** for
 state that is genuinely client-side and shared across unrelated components (open panels, view
 mode, multi-step wizard progress). Do not create a store for:
 
@@ -26,7 +26,7 @@ mode, multi-step wizard progress). Do not create a store for:
 
 Deciding no store is needed is a correct and common outcome. Say so.
 
-If you do add one, follow `stores/ui-store.ts`: `persist` only non-sensitive fields, expose a
+If you do add one, follow `server-states/store/ui-store.ts`: `persist` only non-sensitive fields, expose a
 `hasHydrated` flag, and gate dependent UI on it. **Never persist a token or anything sensitive
 to `localStorage`** — cookies are the durable store for secrets in this repo.
 

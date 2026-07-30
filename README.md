@@ -7,24 +7,29 @@ Built with TypeScript, React 19, Tailwind CSS 4, and the App Router.
 
 ## What's included
 
-| Area         | Choice                                                      |
-| ------------ | ----------------------------------------------------------- |
-| Framework    | Next.js 16 (App Router, Turbopack)                          |
-| Styling      | Tailwind CSS 4 + shadcn/ui (25 curated components)          |
-| Client state | Zustand — session in memory, never `localStorage`           |
-| Server state | TanStack Query                                              |
-| Forms        | react-hook-form + zod, accessible `<Form>` primitives       |
-| i18n         | next-intl — English, Urdu, Arabic, with full RTL            |
-| Auth         | Mocked end-to-end; cookie session + middleware route guards |
-| Theming      | next-themes — light, dark, ocean                            |
-| HTTP         | Typed `fetch` client — zod-parsed, works server + client    |
-| Logging      | Pino (browser + server safe)                                |
-| Testing      | Jest + Testing Library                                      |
-| Optional     | Firebase push notifications, Socket.IO / WebSocket clients  |
+| Area         | Choice                                                        |
+| ------------ | ------------------------------------------------------------- |
+| Framework    | Next.js 16 (App Router, Turbopack)                            |
+| Styling      | Tailwind CSS 4 + shadcn/ui (25 curated components)            |
+| Client state | Zustand — session in memory, never `localStorage`             |
+| Server state | TanStack Query                                                |
+| Forms        | react-hook-form + zod, accessible `<Form>` primitives         |
+| i18n         | next-intl — English, Urdu, Arabic, with full RTL              |
+| Auth         | Full journey wired to your API; cookie session + route guards |
+| Theming      | next-themes — light, dark, ocean                              |
+| HTTP         | Typed `fetch` client — zod-parsed, works server + client      |
+| Logging      | Pino (browser + server safe)                                  |
+| Testing      | Jest + Testing Library                                        |
+| Optional     | Firebase push notifications, Socket.IO / WebSocket clients    |
 
-**No backend required.** The whole auth journey runs against an in-app mock, and
-in development every form is pre-filled — clone, `npm install`, `npm run dev`,
-and click straight through login, signup, and password reset.
+**Frontend only.** There are no route handlers and no `app/api/` — this app owns
+no backend. Every request leaves it for the API at `NEXT_PUBLIC_API_BASE_URL`,
+and every path it asks for is declared in one file:
+[`server-states/endpoints.ts`](server-states/endpoints.ts).
+
+Point that at a backend implementing those five auth routes and the whole journey
+— login, signup, forgot, OTP, reset — works with no code changes. There are no
+mocks to find and delete first.
 
 ## Getting started
 
@@ -85,20 +90,27 @@ app/
     (marketing)/              Public pages — header + footer
     (dashboard)/              Authenticated pages — sidebar + header
     (auth)/                   Login, signup, forgot, otp, reset
-      _components/            DemoHint (private, not routed)
 components/
   ui/                         shadcn/ui primitives — pull from these
   layout/                     Header, sidebar, footer, nav config
   shared/                     App-wide widgets (loaders, scroll-to-top)
-stores/                       Zustand stores (auth, ui)
-hooks/                        useAuth, auth mutations, responsive helpers
+server-states/                Everything between the app and the API
+  endpoints.ts                ← the API contract. Edit this first.
+  client.ts                   Typed fetch wrapper (server + client)
+  errors.ts  error-message.ts ApiError kinds → translated copy
+  query-client.ts             Per-request on the server, singleton in browser
+  query-keys.ts               Key factories — never inline a key
+  types.ts                    User / AuthResponse schemas
+  services/                   One module per feature (auth, posts)
+  hooks/                      TanStack Query hooks over the services
+  store/                      Zustand (auth session, ui) + SSR-safe storage
+hooks/                        Non-data hooks (viewport, push notifications)
 lib/
-  auth/                       Mock auth, reset-flow cookie, shared types
-  api/                        Typed fetch client, errors, query keys
-  schemas/                    zod schemas shared by forms and the mock
+  auth/                       Session cookie, reset-flow cookie
+  schemas/                    zod schemas shared by forms and requests
   seo/                        metadataBase, canonical + hreflang helpers
   security/                   CSP + security header construction
-  cookie/ firebase/ fonts/ icons/ tailwindUtils/
+  cookie/ firebase/ fonts/ icons/ tailwind-utils/
 i18n/                         Routing, request config, message catalogues
 proxy.ts                      Middleware: auth guards + locale routing
 ```
@@ -117,7 +129,7 @@ by runtime state. Move a page between groups and its layout follows.
 The dashboard shell is flexbox-based, so RTL works through logical properties
 (`border-e`, `ms-*`) with no width calculations to keep in sync. Sidebar
 collapse and the mobile drawer are the only interactive layout state, and they
-live in `stores/ui-store.ts`.
+live in `server-states/store/ui-store.ts`.
 
 To add a dashboard page: create it under `app/[locale]/(dashboard)/`, add the
 route to `i18n/routing.ts`, add a nav entry in `components/layout/nav-items.ts`,
@@ -125,13 +137,18 @@ and add the path to `PROTECTED_ROUTES` in `proxy.ts`.
 
 ## State management
 
-**Server state → TanStack Query.** Anything fetched from an API.
+Everything in this section lives under `server-states/` — the services, the query
+hooks, the query client and keys, and the Zustand stores. One directory, because
+these files change together.
 
-**Client state → Zustand.** Two stores ship by default:
+**Server state → TanStack Query.** Anything fetched from an API. Hooks in
+`server-states/hooks/`, requests in `server-states/services/`.
 
-- `stores/auth-store.ts` — the session. **Not persisted** — cookies are the
+**Client state → Zustand.** Two stores ship by default, in `server-states/store/`:
+
+- `server-states/store/auth-store.ts` — the session. **Not persisted** — cookies are the
   durable copy, so no token ever reaches `localStorage`.
-- `stores/ui-store.ts` — sidebar collapse (persisted; non-sensitive), mobile nav
+- `server-states/store/ui-store.ts` — sidebar collapse (persisted; non-sensitive), mobile nav
 
 The auth store exposes `isInitialized` (cookies read yet?) and the UI store
 exposes `hasHydrated`. Gate dependent UI on them, otherwise the
@@ -146,7 +163,7 @@ The session lives in two places on purpose:
 - **Cookies** — what the middleware in `proxy.ts` can see, since it runs before
   any JavaScript does.
 
-`hooks/use-auth-mutations.ts` holds the login and signup mutations; each one
+`server-states/hooks/use-auth-mutations.ts` holds the login and signup mutations; each one
 writes both places through a single `commitSession` helper.
 
 Route protection is in `proxy.ts`, and only there. A client-side guard component
@@ -159,24 +176,57 @@ from cookies on mount, so an XSS payload cannot read the token out of storage.
 The password reset flow (`forgot → otp → reset`) is gated by an `auth_flow`
 cookie managed in `lib/auth/auth-flow.ts`, so `/reset` can't be deep-linked.
 
-### Mock mode
+### Wiring your API
 
-`lib/auth/mock-auth.ts` stands in for the auth API. It exports
-`DEMO_CREDENTIALS`, which pre-fills every form:
+Two things to set, and auth works:
 
-| Field    | Value              |
-| -------- | ------------------ |
-| Email    | `demo@example.com` |
-| Password | `password123`      |
-| OTP      | `1234`             |
+1. `NEXT_PUBLIC_API_BASE_URL` in `.env.local` — the origin.
+2. `server-states/endpoints.ts` — the paths, if yours differ from the defaults.
 
-Each call has ~600ms of simulated latency so loading states are visible.
+```ts
+export const endpoints = {
+  auth: {
+    login: "/auth/login",
+    signup: "/auth/signup",
+    forgotPassword: "/auth/forgot-password",
+    verifyOtp: "/auth/verify-otp",
+    resetPassword: "/auth/reset-password",
+  },
+  posts: { list: "/posts" },
+} as const;
+```
 
-**To wire a real backend:** in `hooks/use-auth-mutations.ts`, replace each
-export in `lib/auth/repository.ts` from `mockAuthRepository` to
-`httpAuthRepository`, then delete `lib/auth/mock-auth.ts` and the `DemoHint`
-component. Nothing else changes — and because `AuthRepository` is an interface,
-an endpoint you forgot is a build error rather than a runtime surprise.
+Nothing else in the app hardcodes a URL, so `/sign-in` instead of `/login` is a
+one-line change here — not a grep through five pages.
+
+What the endpoints must return:
+
+| Endpoint         | Request                     | Response          |
+| ---------------- | --------------------------- | ----------------- |
+| `login`          | `{ email, password }`       | `{ token, user }` |
+| `signup`         | `{ name, email, password }` | `{ token, user }` |
+| `forgotPassword` | `{ email }`                 | `204`, or any 2xx |
+| `verifyOtp`      | `{ code }`                  | `{ resetToken }`  |
+| `resetPassword`  | `{ password, resetToken }`  | `204`, or any 2xx |
+
+`user` is `{ id, name, email, avatar? }` — the shape in `server-states/types.ts`.
+Responses are zod-parsed on arrival, so a renamed field fails once, at the
+boundary, naming the field, instead of surfacing later as a blank user menu.
+
+The request layer lives in `server-states/services/auth.ts`; `server-states/hooks/use-auth-mutations.ts`
+wraps it in TanStack Query mutations and writes the session to cookies and the
+Zustand store on success. The forms call the hooks and know nothing about HTTP.
+
+### Error messages
+
+A failed request throws an `ApiError` carrying a `kind` — `network`, `timeout`,
+`auth`, `validation`, `client`, `server`, `parse`. `apiErrorKey()` in
+`server-states/error-message.ts` maps it to a translated sentence from the `api`
+message namespace, so a user sees their own language rather than whatever the
+backend wrote for its developers.
+
+Login and OTP override the `auth` kind: a 401 there means "wrong credentials",
+not "your session expired".
 
 ## Forms and validation
 
@@ -187,7 +237,7 @@ an endpoint you forgot is a build error rather than a runtime surprise.
 const form = useForm<LoginInput>({
   resolver: authResolver<LoginInput>(loginSchema, vt),
   mode: "onBlur",
-  defaultValues: demoDefaults({ email: "", password: "" }),
+  defaultValues: { email: "", password: "" },
 });
 
 <Form {...form}>
@@ -217,20 +267,17 @@ input is invisible to a screen reader.
 ### Schemas
 
 `lib/schemas/auth.ts` holds one schema per form. The same schema validates the
-form _and_ `lib/auth/mock-auth.ts`, so the client and the "backend" cannot
-disagree about what a valid password is.
+form _and_ the request payload sent by `server-states/services/auth.ts`, so the two cannot
+disagree about what a valid password is. `OTP_LENGTH` lives here too — the schema
+and the OTP input both read it, so changing 6 to 4 is one edit.
+
+Client-side validation is a usability feature, never a security boundary. Your
+backend must validate independently.
 
 Validation messages in a schema are **translation keys**, not sentences — a
 schema is built once at import time, when no locale exists. `authResolver`
 resolves them per render through `auth.validation`, so add a key to all three
 catalogues (the parity test will fail if you miss one).
-
-### Demo prefill
-
-`demoDefaults()` fills the forms with `DEMO_CREDENTIALS` in development and
-returns empty strings everywhere else, and `DemoHint` compiles out of a
-production build. This is gated in one place on purpose: the alternative is five
-forms that each need remembering before launch.
 
 ## Internationalisation
 
@@ -303,17 +350,20 @@ without it.
 
 ## Data fetching
 
-`lib/api/client.ts` is a typed `fetch` wrapper that runs in Server Components
+`server-states/client.ts` is a typed `fetch` wrapper that runs in Server Components
 _and_ the browser. Pass a zod schema and the response is validated at the
 boundary:
 
 ```ts
-const posts = await apiFetch("/posts", {
+const posts = await apiFetch(endpoints.posts.list, {
   query: { page: 1 },
   schema: postListSchema,
   next: { revalidate: 60, tags: ["posts"] },
 });
 ```
+
+Paths come from `endpoints.ts`, never inline — that is what keeps the API contract
+readable in one file.
 
 Every failure throws an `ApiError` with a `kind` (`network`, `timeout`, `auth`,
 `validation`, `client`, `server`, `parse`), so a caller can branch instead of
@@ -324,10 +374,13 @@ whether to retry — a 422 never is.
 into a per-request `QueryClient`, `HydrationBoundary` streams that cache to the
 browser, and `PostsTable` calls `useQuery` with the same key — so the first
 paint has data and there is no duplicate request. Keys come from
-`lib/api/query-keys.ts`; they must match exactly, which is why they are not
+`server-states/query-keys.ts`; they must match exactly, which is why they are not
 written inline.
 
-## Environment variables
+`server-states/services/posts.ts` is that example end to end — a schema, a typed function,
+a path from `endpoints.ts`. Copy its shape for real features and delete it.
+
+## How environment variables are validated
 
 `lib/env.ts` parses `process.env` with zod at import, and `next.config.mjs`
 imports it — so a missing or malformed variable fails **the build**, naming the

@@ -1,11 +1,11 @@
 "use client";
 
 import type { PropsWithChildren } from "react";
-import { cn } from "@/lib/tailwindUtils/utils";
-import { useUiStore } from "@/stores/ui-store";
+import { cn } from "@/lib/tailwind-utils/utils";
+import { useUiStore } from "@/server-states/store/ui-store";
 import { Sidebar } from "./sidebar";
 import { MobileNav } from "./mobile-nav";
-import { SiteHeader } from "./site-header";
+import { DashboardHeader } from "./dashboard-header";
 import { MAIN_CONTENT_ID } from "./skip-link";
 
 /**
@@ -37,7 +37,7 @@ export function DashboardShell({ children }: PropsWithChildren) {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <SiteHeader onMenuClick={openMobileNav} />
+        <DashboardHeader onMenuClick={openMobileNav} />
         <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 p-4 focus:outline-none lg:p-6">
           {children}
         </main>

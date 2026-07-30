@@ -15,14 +15,23 @@ import { localizedResolver, type Translator } from "./resolver";
  *
  * ## Why these live in one file
  *
- * The same schema validates the form, the mock in `lib/auth/mock-auth.ts`, and
- * — once a real backend is wired — the request payload. One definition, so the
- * three cannot disagree about what a valid password is.
+ * The same schema validates the form and the request payload sent by
+ * `server-states/services/auth.ts`. One definition, so the two cannot disagree about what
+ * a valid password is.
  */
 
 /** Shared so each rule is stated once, and the message can quote it. */
 export const PASSWORD_MIN_LENGTH = 8;
 export const NAME_MAX_LENGTH = 80;
+
+/**
+ * Digits in a one-time code.
+ *
+ * The OTP input renders this many boxes and the schema below accepts exactly
+ * this many digits, so the two cannot disagree. Change it here if your backend
+ * issues a different length.
+ */
+export const OTP_LENGTH = 6;
 
 const email = z
   .string()
@@ -64,7 +73,7 @@ export const otpSchema = z.object({
     .string()
     .trim()
     .min(1, { message: "otpRequired" })
-    .regex(/^\d{4}$/, { message: "otpInvalid" }),
+    .regex(new RegExp(`^\\d{${OTP_LENGTH}}$`), { message: "otpInvalid" }),
 });
 
 export const resetSchema = z
@@ -85,7 +94,11 @@ export const resetSchema = z
  * Sent with every lookup, so a message that quotes the rule ("at least {min}
  * characters") stays in sync with the schema that enforces it.
  */
-const AUTH_MESSAGE_PARAMS = { min: PASSWORD_MIN_LENGTH, max: NAME_MAX_LENGTH } as const;
+const AUTH_MESSAGE_PARAMS = {
+  min: PASSWORD_MIN_LENGTH,
+  max: NAME_MAX_LENGTH,
+  length: OTP_LENGTH,
+} as const;
 
 /**
  * Build a resolver for one of the schemas above, with messages translated into

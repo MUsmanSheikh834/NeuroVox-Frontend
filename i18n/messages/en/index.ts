@@ -1,18 +1,18 @@
+import api from "./api";
 import auth from "./auth";
 import dashboard from "./dashboard";
 import layout from "./layout";
 import pages from "./pages";
-import error from "./error";
 import common from "./common";
 import metadata from "./metadata";
 import navigation from "./navigation";
 
 const messages = {
+  api,
   auth,
   dashboard,
   layout,
   pages,
-  error,
   common,
   metadata,
   navigation,
