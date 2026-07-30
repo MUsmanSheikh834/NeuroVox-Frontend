@@ -29,7 +29,8 @@ router already answers that question, statically, before any JavaScript runs.
 
 ## Special files
 
-Next assigns meaning by filename. What each one gives you here:
+Next assigns meaning by filename. What each one gives you — note that `error`,
+`not-found` and `route` are conventions this starter does not currently use:
 
 | File              | Effect                                                          |
 | ----------------- | --------------------------------------------------------------- |
@@ -42,9 +43,15 @@ Next assigns meaning by filename. What each one gives you here:
 | `opengraph-image` | Generates the social preview image                              |
 | `_folder`         | Ignored by the router — safe for colocated components           |
 
-### Error boundaries, in layers
+### Error boundaries — not shipped, add before production
 
-Three, and they catch different things:
+> **The starter currently ships none of these.** There is no `error.tsx`, no
+> `not-found.tsx` and no `global-error.tsx` anywhere in `app/`. Without them a
+> render error in production is an unstyled blank page with no recovery path,
+> and `notFound()` falls back to Next's built-in 404. **Add all three before you
+> launch** — it is the single largest gap in the template.
+
+Three files, catching different things:
 
 | File                         | Catches                     | Has providers? |
 | ---------------------------- | --------------------------- | -------------- |
@@ -53,9 +60,15 @@ Three, and they catch different things:
 | `app/[locale]/not-found.tsx` | 404s                        | Yes            |
 
 `global-error.tsx` _replaces_ the root layout when it renders, so no provider is
-mounted — no i18n, no theme, no design tokens. That is why its copy is hardcoded
-English and its styles are inline. It is not an oversight; anything else would
-throw a second error while handling the first.
+mounted — no i18n, no theme, no design tokens. Its copy must therefore be
+hardcoded English and its styles inline: anything else throws a second error
+while handling the first. It must also render its own `<html>` and `<body>`.
+
+`error.tsx` and `not-found.tsx` sit under `[locale]/`, so they _do_ have i18n and
+theming — translate their copy from the message catalogues like any other page.
+`error.tsx` must be a Client Component (`"use client"`) and receives a `reset()`
+prop; render a focusable heading and move focus to it so the failure is
+announced rather than silent.
 
 To scope errors more tightly, add an `error.tsx` inside a group so a failure in
 one page does not blank the whole locale shell.
@@ -75,23 +88,57 @@ Four steps. They are separate because the router, the type-safe link layer, the
 navigation UI and the auth guard are genuinely different concerns — but forget
 step 2 and `Link` will not compile, which is the point.
 
-**1. Create the page** in the right group:
+**1. Create the page** in the right group. A `page.tsx` holds **metadata and one
+component call — nothing else**; the actual UI goes in the route's `_components/`
+folder:
 
 ```tsx
 // app/[locale]/(dashboard)/settings/page.tsx
-import { setRequestLocale, getTranslations } from "next-intl/server";
-import { PageHeader } from "@/components/shared/page-header";
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { alternatesFor } from "@/lib/seo/alternates";
+import type { Locale } from "@/i18n/routing";
+import { SettingsContent } from "./_components/settings-content";
 
 type Props = { params: Promise<{ locale: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "metadata.pages.settings" });
+
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: alternatesFor("/settings", locale as Locale),
+    robots: { index: false, follow: false }, // signed-in route
+  };
+}
 
 export default async function SettingsPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale); // required — see the warning below
+
+  return <SettingsContent />;
+}
+```
+
+```tsx
+// app/[locale]/(dashboard)/settings/_components/settings-content.tsx
+import { getTranslations } from "next-intl/server";
+import { PageHeader } from "@/components/shared/page-header";
+
+export async function SettingsContent() {
   const t = await getTranslations("settings");
 
   return <PageHeader title={t("title")} />;
 }
 ```
+
+Keeping the page thin is not just tidiness: a page marked `"use client"` **cannot
+export `generateMetadata` at all**, so putting an interactive form directly in
+`page.tsx` silently costs the route its title, description and hreflang tags.
+That is exactly why the auth forms live in `_components/login-form.tsx` and
+friends rather than in the pages themselves.
 
 **2. Declare it** in `i18n/routing.ts`:
 
@@ -123,8 +170,10 @@ against the `navigation.main` namespace — add it to all three locales.
 const PROTECTED_ROUTES = ["/dashboard", "/settings"];
 ```
 
-Then add metadata and a translation for the title (see `generateMetadata` in any
-existing page, and `lib/seo/alternates.ts` for the canonical + hreflang tags).
+Finally, add the `metadata.pages.*` keys the page's `generateMetadata` reads —
+**to all three locales** (`i18n/messages/{en,ur,ar}/metadata.ts`), or the
+catalogue-parity test in `__tests__/unit/i18n-messages.test.ts` fails the build.
+See `lib/seo/alternates.ts` for how the canonical + hreflang tags are derived.
 
 > **`setRequestLocale` is not optional.**
 > Any page or layout that translates on the server must call it before

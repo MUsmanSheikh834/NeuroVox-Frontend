@@ -9,12 +9,9 @@
 ```
 app/                            Routes. Nothing but routing lives here.
   robots.ts  sitemap.ts         Generated from the route config
-  global-error.tsx              Last-resort boundary (replaces the root layout)
   globals.css                   Design tokens, base layer, RTL fonts
   [locale]/
     layout.tsx                  <html>, fonts, direction, providers
-    error.tsx                   Error boundary with i18n + theming
-    not-found.tsx               404
     opengraph-image.tsx         Social card, one per locale
     (marketing)/                Public pages — header + footer
     (dashboard)/                Signed-in pages — sidebar + header

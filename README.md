@@ -82,18 +82,15 @@ npm error engine Unsupported engine
 
 ```
 app/
-  global-error.tsx            Root error boundary (no providers available)
   [locale]/
     layout.tsx                <html>, fonts, direction, providers
-    error.tsx                 Error boundary with i18n + theming
-    not-found.tsx             404
     (marketing)/              Public pages — header + footer
     (dashboard)/              Authenticated pages — sidebar + header
     (auth)/                   Login, signup, forgot, otp, reset
 components/
   ui/                         shadcn/ui primitives — pull from these
   layout/                     Header, sidebar, footer, nav config
-  shared/                     App-wide widgets (loaders, scroll-to-top)
+  shared/                     App-wide compositions (EmptyState, PageHeader…)
 server-states/                Everything between the app and the API
   endpoints.ts                ← the API contract. Edit this first.
   client.ts                   Typed fetch wrapper (server + client)
@@ -134,6 +131,21 @@ live in `server-states/store/ui-store.ts`.
 To add a dashboard page: create it under `app/[locale]/(dashboard)/`, add the
 route to `i18n/routing.ts`, add a nav entry in `components/layout/nav-items.ts`,
 and add the path to `PROTECTED_ROUTES` in `proxy.ts`.
+
+### Pages hold metadata, not markup
+
+Every `page.tsx` in this app has the same shape — `generateMetadata`, then a
+default export that awaits `params`, calls `setRequestLocale`, and renders **one**
+component. The markup, state and data fetching live in that route's `_components/`
+folder (`login/_components/login-form.tsx`, `dashboard/_components/dashboard-content.tsx`).
+
+This is not only tidiness. A page marked `"use client"` **cannot export
+`generateMetadata`**, so an interactive form written directly into `page.tsx`
+silently costs the route its title, description and hreflang alternates. Keeping
+pages thin keeps the SEO surface of every route visible in one screenful.
+
+Every file and folder name is **kebab-case**, without exception beyond the ones
+the frameworks impose (`[locale]`, `(auth)`, `_components`, `__tests__`).
 
 ## State management
 

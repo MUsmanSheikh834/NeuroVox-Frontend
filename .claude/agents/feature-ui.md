@@ -42,6 +42,14 @@ type error against a not-yet-written hook is expected and is not yours to fix.
 effects, or event handlers, and push it to the leaf. A page that only renders data stays a
 server component and uses `getTranslations`, not `useTranslations`.
 
+**A `page.tsx` contains metadata and one component call — nothing else.** Export
+`generateMetadata` (title, description, `alternatesFor(...)`, and `robots: { index: false }` for
+signed-in routes), then a default export that awaits `params`, calls `setRequestLocale(locale)`,
+and returns a single component. All markup, state and data fetching goes in that route's
+`_components/` folder. Never put `"use client"` on a `page.tsx`: a client page cannot export
+`generateMetadata`, so the route silently loses its title, description and hreflang tags.
+`app/[locale]/(auth)/login/page.tsx` is the pattern to copy.
+
 **No hardcoded user-facing strings.** Every string goes in `i18n/messages/<locale>/`, and you
 must add the key to **all three** locales (`en`, `ur`, `ar`). Key sets must stay identical —
 `__tests__/unit/i18n-messages.test.ts` fails the build otherwise. If you cannot translate
@@ -51,9 +59,12 @@ translator. Never leave a key out.
 **RTL by construction.** Logical properties only: `ms-`/`me-`, `ps-`/`pe-`, `border-s`/`border-e`,
 `start-`/`end-`, `text-start`/`text-end`. Never `ml-`, `mr-`, `left-`, `right-`, `text-left`.
 
-**Forms are plain controlled inputs.** There is no form library and you must not add one. Use
-`useState` plus the `Input`/`Label` primitives; validation is `required`, `type`, `minLength`.
-`app/[locale]/(auth)/_components/auth-field.tsx` is the pattern to copy.
+**Forms use react-hook-form + zod.** Never hand-roll form state with `useState`. The schema goes
+in `lib/schemas/`, wired through `authResolver` so validation messages resolve from the message
+catalogue rather than being hardcoded in the schema. Build the fields with the `Form`,
+`FormField`, `FormItem`, `FormLabel`, `FormControl` and `FormMessage` primitives from
+`components/ui/form.tsx` — they wire up `htmlFor`, `aria-invalid` and `aria-describedby` for you.
+`app/[locale]/(auth)/login/_components/login-form.tsx` is the pattern to copy.
 
 **Components come from `components/ui/`** (shadcn). Read the file before using one. Do not add a
 dependency — if you think you need one, report it instead.

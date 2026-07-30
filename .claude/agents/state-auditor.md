@@ -19,8 +19,9 @@ effects and closures). Where the handbook and this codebase disagree, **the code
 | Derived value               | Computed at render. Never a second source          |
 | Theme                       | `next-themes` via `providers/theme-provider.tsx`   |
 
-No Redux. No new context provider for data — `contexts/global-loading-context.tsx` is the one
-exception and it holds no server data.
+No Redux, and no context providers for data. `providers/` holds only cross-cutting
+concerns (theme, query client, push notifications) — a new context carrying server
+data is a finding, not a pattern to follow.
 
 ## What to look for
 

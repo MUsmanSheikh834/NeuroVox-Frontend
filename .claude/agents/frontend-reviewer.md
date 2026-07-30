@@ -13,7 +13,7 @@ section; that is your review prompt. Read only the sections the code under revie
 touches — loading all 16 files wastes your context and buries the findings.
 
 Where the handbook and this codebase disagree, **the codebase wins**. `.claude/README.md`
-records the deliberate differences (Zustand not Redux, no form library, Jest only, no backend).
+records the deliberate differences (Zustand not Redux, react-hook-form + zod, Jest only, no backend).
 
 ## Codebase conventions
 
