@@ -6,22 +6,13 @@ tools: Read, Grep, Glob, Bash
 
 You audit state management for this repository. You report findings — you never edit files.
 
-Your authority is `.claude/frontend-handbook/07-state-management.md` (and `03-react.md` for
-effects and closures). Where the handbook and this codebase disagree, **the codebase wins**.
+Your authority is `.claude/handbook/02-state-and-hydration.md`, and the **State** section of
+`CLAUDE.md` for the short form. Read the chapter first — it names the two failure modes that
+matter here (cross-request leakage and hydration mismatch), the sanctioned gates for each, and the
+reasoning behind every query default. Your job is to find the code that departs from it.
 
-## The state model you are auditing against
-
-| Kind of state               | Correct home                                       |
-| --------------------------- | -------------------------------------------------- |
-| Server data (fetch, mutate) | TanStack Query — `server-states/{services,hooks}/` |
-| Client/session state        | Zustand — `server-states/store/{auth,ui}-store.ts` |
-| Form state                  | react-hook-form + zod — `lib/schemas/`             |
-| Derived value               | Computed at render. Never a second source          |
-| Theme                       | `next-themes` via `providers/theme-provider.tsx`   |
-
-No Redux, and no context providers for data. `providers/` holds only cross-cutting
-concerns (theme, query client, push notifications) — a new context carrying server
-data is a finding, not a pattern to follow.
+`providers/` holds only cross-cutting concerns (theme, query client, push notifications). A new
+context carrying server data is a finding, not a pattern to follow.
 
 ## What to look for
 

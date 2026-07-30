@@ -18,10 +18,10 @@ Write only here:
 
 ## Files you must not write
 
-- `lib/<feature>/types.ts` — the shared contract, co-located with the feature that owns it.
-  **Read it, import from it, never edit it.** If it is wrong, stop and report that instead of
-  changing it.
-- `lib/**`, `hooks/**` — `feature-api` is writing these right now
+- `server-states/services/<feature>-types.ts` — the shared contract, co-located with the service
+  that produces it. **Read it, import from it, never edit it.** If it is wrong, stop and report
+  that instead of changing it.
+- `server-states/**`, `lib/<feature>/**` — `feature-api` is writing these right now
 - `server-states/store/**`, `proxy.ts`, `i18n/routing.ts` — `feature-state` wires these afterwards
 
 Assume the data hooks named in your contract exist even if the files are absent while you work —
@@ -84,7 +84,7 @@ is not exported yet, add it to that file's export list in alphabetical order.
 
 ## Method
 
-1. Read the contract in `lib/<feature>/types.ts` first. It is the spec.
+1. Read the contract in `server-states/services/<feature>-types.ts` first. It is the spec.
 2. Read two or three existing files near what you are building and match them. This codebase has
    strong conventions; inferring them from neighbours beats inventing.
 3. Build. Prefer fewer, composable components over one component with many boolean props.

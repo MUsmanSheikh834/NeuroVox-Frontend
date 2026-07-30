@@ -18,9 +18,10 @@ New here? Read [Getting Started](./01-getting-started.md), then
 
 Guides 06 onwards are not written yet. Until they are, the
 [project README](../README.md) is the reference for data fetching, auth, forms,
-state, environment variables, security and testing — and the
-[frontend handbook](../.claude/frontend-handbook/README.md) covers the general
-engineering standards behind those choices.
+state, environment variables, security and testing; [`CLAUDE.md`](../CLAUDE.md)
+states the conventions as rules in one page; and the
+[engineering handbook](../.claude/handbook/README.md) explains why each layer is
+built the way it is, with a review checklist per chapter.
 
 ## Common tasks
 
