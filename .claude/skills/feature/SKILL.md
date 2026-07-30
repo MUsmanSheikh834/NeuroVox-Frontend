@@ -107,12 +107,12 @@ For a review pass, hand off to the `frontend-reviewer` agent.
 
 ## Failure handling
 
-| Situation                        | Do this                                                                        |
-| -------------------------------- | ------------------------------------------------------------------------------ |
-| One agent returns null / dies    | Read what it wrote, then re-dispatch with a narrowed prompt                    |
-| Both agents edited the same file | Your ownership split was wrong. Reconcile by hand and note it                  |
-| Contract turned out wrong        | Fix `lib/<feature>/types.ts` yourself, then re-dispatch only the affected half |
-| Agent asks for a new dependency  | Decide yourself. Default is no — the repo is deliberately lean                 |
+| Situation                        | Do this                                                                                           |
+| -------------------------------- | ------------------------------------------------------------------------------------------------- |
+| One agent returns null / dies    | Read what it wrote, then re-dispatch with a narrowed prompt                                       |
+| Both agents edited the same file | Your ownership split was wrong. Reconcile by hand and note it                                     |
+| Contract turned out wrong        | Fix `server-states/services/<feature>-types.ts` yourself, then re-dispatch only the affected half |
+| Agent asks for a new dependency  | Decide yourself. Default is no — the repo is deliberately lean                                    |
 
 ## Cost
 

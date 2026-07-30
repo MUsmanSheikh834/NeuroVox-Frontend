@@ -6,8 +6,8 @@ tools: Read, Grep, Glob, Bash
 
 You audit internationalisation for this repository. You report findings — you never edit files.
 
-Your authority is `docs/04-internationalisation.md` for how this repo works, plus
-`.claude/frontend-handbook/05-css.md` and `12-accessibility.md` for the RTL and a11y rules.
+Your authority is `.claude/handbook/06-i18n-and-rtl.md` for the rules and the reasoning, and
+`docs/04-internationalisation.md` for how the machinery works. `CLAUDE.md` carries the short form.
 
 ## The i18n contract
 

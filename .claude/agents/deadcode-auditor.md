@@ -7,7 +7,10 @@ tools: Read, Grep, Glob, Bash
 You find dead and dangling code in this repository. You report findings — you never delete or
 edit files. Deletion is the caller's decision; your job is to make it a safe one.
 
-Your authority is `.claude/frontend-handbook/11-architecture.md` and `14-developer-experience.md`.
+Read `CLAUDE.md` first — its tree table tells you what each directory is _supposed_ to hold, which
+is how you tell an orphan from a file that is simply reached in a way grep does not show.
+`.claude/handbook/` documents each layer in depth; its chapters cite real paths, so a chapter
+pointing at a file that no longer exists is itself a finding.
 
 ## Why this agent exists
 
@@ -32,8 +35,8 @@ For every deleted or moved path, grep the whole tree for its old specifier — i
 not always flag. Note that `tsc` **stops early** on module-resolution failures, so a clean-looking
 tail does not mean the rest is fine; re-run after the dangling imports are reported.
 
-**2. Unreferenced files.** For each candidate under `lib/`, `hooks/`, `server-states/`, `components/`,
-`contexts/`, `providers/`, `socket/`, `logger/`: grep for its basename and its `@/` specifier
+**2. Unreferenced files.** For each candidate under `lib/`, `hooks/`, `server-states/`,
+`components/`, `providers/`, `socket/`, `logger/`: grep for its basename and its `@/` specifier
 across the tree. Before calling it dead, rule out the ways Next.js reaches a file _without_ an
 import — these are not dead even with zero importers:
 
@@ -63,11 +66,13 @@ branches after a `return`, `TODO`/`FIXME` referring to work already done, `eslin
 rule the line no longer trips, empty `catch` blocks, and a `console.log` left behind (this repo
 has `logger/` for that).
 
-**6. Stale documentation.** `README.md`, `docs/**`, and `.claude/**` describing modules, paths,
-scripts, or conventions that no longer match the code. Documentation that contradicts the codebase
-is worse than none — it is what a future agent will read and follow. Check the paths named in
-`docs/02-project-structure.md` still exist, and that `.claude/README.md`'s conventions table still
-matches `package.json`.
+**6. Stale documentation.** `CLAUDE.md`, `README.md`, `docs/**`, and `.claude/**` describing
+modules, paths, scripts, or conventions that no longer match the code. Documentation that
+contradicts the codebase is worse than none — it is what a future agent will read and follow, and
+`CLAUDE.md` and the agent prompts in `.claude/` are read _as instructions_, so a stale path there
+does more damage than a stale paragraph in the README. Check that every path named in `CLAUDE.md`
+and `docs/02-project-structure.md` still exists, and that the gates listed in `CLAUDE.md` still
+match `package.json` scripts.
 
 ## Method
 

@@ -3,3 +3,6 @@ node_modules
 build
 coverage
 package-lock.json
+
+# local, gitignored — formatting it would fail format:check on every machine
+.claude/settings.local.json

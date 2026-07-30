@@ -8,8 +8,8 @@ import type { User } from "../types";
  *
  * Deliberately **not** persisted to `localStorage`. Anything readable by
  * JavaScript from storage is readable by any XSS payload, and a bearer token is
- * the worst thing to leave there (handbook 09 — Security: "Nothing sensitive in
- * localStorage/sessionStorage").
+ * the worst thing to leave there (`.claude/handbook/10-security.md` — "Tokens
+ * and cookies").
  *
  * The cookies written by `lib/cookie/cookie.ts` are the durable copy — they are
  * also the only copy the middleware in `proxy.ts` can see. This store is the

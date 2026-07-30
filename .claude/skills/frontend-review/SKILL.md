@@ -1,11 +1,11 @@
 ---
 name: frontend-review
-description: Audit frontend code against the project's Staff Frontend Engineer Handbook — accessibility, security, React/Next.js correctness, state management, and performance. Use when reviewing a diff or branch, before opening a PR, or when asked to check work against the handbook, project standards, or a11y/security rules.
+description: Audit frontend code against the project's conventions in CLAUDE.md — accessibility, security, React/Next.js correctness, state management, i18n/RTL, and performance. Use when reviewing a diff or branch, before opening a PR, or when asked to check work against project standards or a11y/security rules.
 ---
 
 # Frontend Review
 
-Audit code against `.claude/frontend-handbook/`. Report findings; do not fix unless asked.
+Audit code against `CLAUDE.md`. Report findings; do not fix unless asked.
 
 ## Scope
 
@@ -20,31 +20,27 @@ If the diff is empty, ask what to review rather than sweeping the whole repo.
 ## Method
 
 1. **Read the diff first.** Never review from filenames alone.
-2. **Load only the handbook sections the diff touches.** Each topic file ends with a
-   `## Checklist`; that is the review prompt. Do not read all 16 files.
+2. **Read `CLAUDE.md`**, then load only the `.claude/handbook/` chapters the diff touches. Each
+   chapter ends with a `## Checklist` — that is the review prompt. Do not read all ten.
 
-   | Diff touches                                      | Read                     |
-   | ------------------------------------------------- | ------------------------ |
-   | Any `.tsx` with interaction or markup             | `12-accessibility.md`    |
-   | `proxy.ts`, cookies, auth, headers                | `09-security.md`         |
-   | Components, hooks, effects                        | `03-react.md`            |
-   | `app/**`, layouts, routing, metadata              | `04-nextjs.md`           |
-   | `server-states/store/**`, TanStack Query, context | `07-state-management.md` |
-   | Images, fonts, imports, bundle size               | `08-performance.md`      |
-   | Tailwind, `globals.css`, layout CSS               | `05-css.md`              |
-   | `__tests__/**`                                    | `10-testing.md`          |
-   | Types, generics, `any`                            | `02-typescript.md`       |
+   | Diff touches                                      | Chapter                       |
+   | ------------------------------------------------- | ----------------------------- |
+   | `server-states/{client,endpoints,services}`       | `01-data-and-api.md`          |
+   | `server-states/{store,hooks,query-*}`, effects    | `02-state-and-hydration.md`   |
+   | `lib/schemas/`, any form                          | `03-forms-and-validation.md`  |
+   | `proxy.ts`, `lib/auth/`, `lib/cookie/`            | `04-auth-and-session.md`      |
+   | `app/**`, layouts, metadata, `lib/seo/`           | `05-rendering-and-routing.md` |
+   | `i18n/**`, user-facing strings, RTL classes       | `06-i18n-and-rtl.md`          |
+   | `globals.css`, `components/ui/`, Tailwind classes | `07-styling.md`               |
+   | Any `.tsx` with markup or interaction             | `08-accessibility.md`         |
+   | `__tests__/**`, `jest.config.ts`                  | `09-testing.md`               |
+   | `lib/security/`, `lib/env.ts`, headers, cookies   | `10-security.md`              |
 
-3. **Check against this codebase's actual conventions**, which override the handbook where they
-   differ (see `.claude/README.md`):
-   - Layout comes from route groups, never runtime state
-   - Zustand for client state, TanStack Query for server state — no Redux
-   - Forms use react-hook-form + zod (`lib/schemas/`) — not hand-rolled `useState`
-   - Every route must be declared in `i18n/routing.ts`
-   - RTL: logical properties (`ms-`, `me-`, `ps-`, `pe-`, `border-s`, `border-e`) — never
-     `left`/`right`
-   - No user-facing string outside `i18n/messages/`, and all three locales stay in sync
-   - Nothing sensitive in `localStorage`
+3. **Judge the code, not the style.** Where the handbook and `CLAUDE.md` are silent, the
+   surrounding code is the convention — match it rather than importing a preference from
+   elsewhere. Correctness, accessibility and security are worth blocking on; taste is not.
+   A tradeoff a chapter documents deliberately is not a finding; if you believe its stated trigger
+   for revisiting has arrived, say that instead.
 
 4. **Verify before reporting.** Re-read the surrounding code and confirm the problem is real.
    A finding you cannot demonstrate with a concrete failing input is not a finding.
