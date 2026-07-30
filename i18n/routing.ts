@@ -1,74 +1,37 @@
 import { defineRouting } from "next-intl/routing";
 
+/**
+ * Locale + route configuration.
+ *
+ * `pathnames` lists every route in the app, which is what makes the `Link`
+ * and `redirect` helpers in `i18n/navigation.ts` type-safe — a typo in an
+ * href becomes a compile error. Add an entry whenever you add a route.
+ *
+ * All locales currently share the same URLs. To localise one, swap the string
+ * for an object: `"/about": { en: "/about", ar: "/من-نحن" }`.
+ */
 export const routing = defineRouting({
   locales: ["en", "ur", "ar"] as const,
   defaultLocale: "en",
   pathnames: {
     "/": "/",
+
+    // (dashboard) group
     "/dashboard": "/dashboard",
 
-    "/auth/login": {
-      en: "/auth/login",
-      ur: "/auth/login",
-      ar: "/auth/login",
-    },
-    "/auth/signup": {
-      en: "/auth/signup",
-      ur: "/auth/signup",
-      ar: "/auth/signup",
-    },
-    "/auth/forgot": {
-      en: "/auth/forgot",
-      ur: "/auth/forgot",
-      ar: "/auth/forgot",
-    },
-    "/auth/otp": {
-      en: "/auth/otp",
-      ur: "/auth/otp",
-      ar: "/auth/otp",
-    },
-    "/auth/reset": {
-      en: "/auth/reset",
-      ur: "/auth/reset",
-      ar: "/auth/reset",
-    },
-    "/privacy": {
-      en: "/privacy",
-      ur: "/privacy",
-      ar: "/privacy",
-    },
-    "/terms": {
-      en: "/terms",
-      ur: "/terms",
-      ar: "/terms",
-    },
-    "/contact": {
-      en: "/contact",
-      ur: "/contact",
-      ar: "/contact",
-    },
-    "/about": {
-      en: "/about",
-      ur: "/about",
-      ar: "/about",
-    },
-    "/docs": {
-      en: "/docs",
-      ur: "/docs",
-      ar: "/docs",
-    },
-    "/support": {
-      en: "/support",
-      ur: "/support",
-      ar: "/support",
-    },
-    "/changelog": {
-      en: "/changelog",
-      ur: "/changelog",
-      ar: "/changelog",
-    },
+    // (auth) group
+    "/login": "/login",
+    "/signup": "/signup",
+    "/forgot": "/forgot",
+    "/otp": "/otp",
+    "/reset": "/reset",
   },
 } as const);
 
 export type Pathnames = keyof typeof routing.pathnames;
 export type Locale = (typeof routing.locales)[number];
+
+/** Locales that render right-to-left. Used by the root layout for `dir`/fonts. */
+export const RTL_LOCALES: readonly Locale[] = ["ar", "ur"];
+
+export const isRtlLocale = (locale: string): boolean => RTL_LOCALES.includes(locale as Locale);

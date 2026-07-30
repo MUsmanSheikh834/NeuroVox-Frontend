@@ -1,108 +1,78 @@
 import Cookies from "js-cookie";
-import { UserModuleUser } from "@/app/[locale]/users/types/user";
+import type { User } from "@/server-states/types";
 
-const TOKEN_KEY = "auth_token";
-
-// Determine if we're in production (HTTPS)
-const isProduction = typeof window !== "undefined" && window.location.protocol === "https:";
-
-// Secure cookie options for production
-const SECURE_COOKIE_OPTIONS: Cookies.CookieAttributes = {
-  expires: 7, // 7 days
-  path: "/",
-  secure: isProduction, // Only send over HTTPS in production
-  sameSite: "strict", // Protect against CSRF attacks
-};
-
-// Options for auth token (more restrictive)
-const TOKEN_COOKIE_OPTIONS: Cookies.CookieAttributes = {
-  ...SECURE_COOKIE_OPTIONS,
-  sameSite: "strict",
-};
-
-// Options for user info cookies (can be slightly less restrictive for SSR)
-const USER_COOKIE_OPTIONS: Cookies.CookieAttributes = {
-  ...SECURE_COOKIE_OPTIONS,
-  sameSite: "lax", // Allow top-level navigations
-};
-
-export const getToken = (): string | undefined => {
-  if (typeof window === "undefined") return undefined;
-  return Cookies.get(TOKEN_KEY);
-};
-
-export const setToken = (token: string): void => {
-  Cookies.set(TOKEN_KEY, token, TOKEN_COOKIE_OPTIONS);
-};
-
-export const removeToken = (): void => {
-  Cookies.remove(TOKEN_KEY, { path: "/" });
-};
-
+/**
+ * Cookies are what the middleware (`proxy.ts`) can see, so the session is
+ * mirrored here in addition to the Zustand store.
+ *
+ * Note: these are readable by JavaScript by design — the client needs them.
+ * If your API can issue an httpOnly session cookie, prefer that for the token
+ * and keep only the display fields here.
+ */
 const AUTH_COOKIES = {
+  authToken: "auth_token",
   userId: "user_id",
   userName: "user_name",
   userEmail: "user_email",
   userAvatar: "user_avatar",
-  authToken: "auth_token",
 } as const;
 
-export type AuthCookies = typeof AUTH_COOKIES;
+/** Whether the page is on HTTPS — not whether NODE_ENV is production. A cookie
+ * marked `secure` is silently dropped over plain HTTP, which would break local
+ * development. */
+const isSecureContext = typeof window !== "undefined" && window.location.protocol === "https:";
 
-/**
- * Sets user information in cookies for client-side hydration and SSR.
- * This allows the app to display user info before Redux state is hydrated.
- */
-export const setUserCookies = (user: Partial<UserModuleUser>): void => {
-  if (user._id) {
-    Cookies.set(AUTH_COOKIES.userId, user._id, USER_COOKIE_OPTIONS);
-  }
-  if (user.name) {
-    Cookies.set(AUTH_COOKIES.userName, user.name, USER_COOKIE_OPTIONS);
-  }
-  if (user.email) {
-    Cookies.set(AUTH_COOKIES.userEmail, user.email, USER_COOKIE_OPTIONS);
-  }
-  if (user.avatar) {
-    Cookies.set(AUTH_COOKIES.userAvatar, user.avatar, USER_COOKIE_OPTIONS);
-  }
+const BASE_OPTIONS: Cookies.CookieAttributes = {
+  expires: 7,
+  path: "/",
+  secure: isSecureContext,
 };
 
-/**
- * Reads a minimal Partial<UserModuleUser> from cookies for client-side fallback.
- * Useful for displaying user info before Redux hydration completes.
- */
-export const getUserFromCookies = (): Partial<UserModuleUser> | null => {
+/** Strict for the token — it should never ride along on cross-site requests. */
+const TOKEN_OPTIONS: Cookies.CookieAttributes = { ...BASE_OPTIONS, sameSite: "strict" };
+
+/** Lax for display fields so they survive top-level navigations back into the app. */
+const USER_OPTIONS: Cookies.CookieAttributes = { ...BASE_OPTIONS, sameSite: "lax" };
+
+export const getToken = (): string | undefined => {
+  if (typeof window === "undefined") return undefined;
+  return Cookies.get(AUTH_COOKIES.authToken);
+};
+
+export const setToken = (token: string): void => {
+  Cookies.set(AUTH_COOKIES.authToken, token, TOKEN_OPTIONS);
+};
+
+export const removeToken = (): void => {
+  Cookies.remove(AUTH_COOKIES.authToken, { path: "/" });
+};
+
+export const hasAuthToken = (): boolean => Boolean(getToken());
+
+/** Mirror the user's display fields into cookies for SSR and middleware. */
+export const setUserCookies = (user: Partial<User>): void => {
+  if (user.id) Cookies.set(AUTH_COOKIES.userId, user.id, USER_OPTIONS);
+  if (user.name) Cookies.set(AUTH_COOKIES.userName, user.name, USER_OPTIONS);
+  if (user.email) Cookies.set(AUTH_COOKIES.userEmail, user.email, USER_OPTIONS);
+  if (user.avatar) Cookies.set(AUTH_COOKIES.userAvatar, user.avatar, USER_OPTIONS);
+};
+
+/** Read back whatever session the cookies describe, or null if there is none. */
+export const getUserFromCookies = (): Partial<User> | null => {
   if (typeof window === "undefined") return null;
 
-  const { userEmail, userId, userName, userAvatar } = AUTH_COOKIES;
-  const email = Cookies.get(userEmail);
+  const email = Cookies.get(AUTH_COOKIES.userEmail);
   if (!email) return null;
 
-  const _id = Cookies.get(userId) || undefined;
-
   return {
-    _id,
-    name: Cookies.get(userName) || undefined,
+    id: Cookies.get(AUTH_COOKIES.userId),
+    name: Cookies.get(AUTH_COOKIES.userName),
     email,
-    avatar: Cookies.get(userAvatar) || undefined,
-  } as Partial<UserModuleUser>;
+    avatar: Cookies.get(AUTH_COOKIES.userAvatar),
+  };
 };
 
-/**
- * Removes all authentication-related cookies.
- * Should be called on logout to ensure complete cleanup.
- */
+/** Clear every auth cookie. Call on logout. */
 export const removeAuthCookies = (): void => {
-  Object.values(AUTH_COOKIES).forEach((cookieName) => {
-    Cookies.remove(cookieName, { path: "/" });
-  });
-};
-
-/**
- * Checks if the user has a valid authentication token cookie.
- * Useful for quick auth checks without Redux state.
- */
-export const hasAuthToken = (): boolean => {
-  return !!getToken();
+  Object.values(AUTH_COOKIES).forEach((name) => Cookies.remove(name, { path: "/" }));
 };

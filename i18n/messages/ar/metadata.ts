@@ -9,34 +9,34 @@ const metadata = {
   // بيانات وصفية مخصصة لكل صفحة
   pages: {
     home: {
-      title: "الرئيسية - ستارتر Next.js",
+      title: "الرئيسية",
       description: "مرحبًا بكم في قالب ستارتر Next.js الحديث الخاص بنا",
     },
     dashboard: {
-      title: "لوحة التحكم - ستارتر Next.js",
+      title: "لوحة التحكم",
       description: "لوحة تحكم شاملة مع مؤشرات وتحليلات في الوقت الفعلي",
     },
     auth: {
       login: {
-        title: "تسجيل الدخول - ستارتر Next.js",
+        title: "تسجيل الدخول",
         description: "قم بتسجيل الدخول إلى حسابك",
       },
       signup: {
-        title: "إنشاء حساب - ستارتر Next.js",
+        title: "إنشاء حساب",
         description: "أنشئ حسابًا جديدًا",
       },
       forgot: {
-        title: "نسيت كلمة المرور - ستارتر Next.js",
+        title: "نسيت كلمة المرور",
         description: "أعد تعيين كلمة المرور الخاصة بك",
       },
-    },
-    error: {
-      title: "خطأ - ستارتر Next.js",
-      description: "حدث خطأ ما",
-    },
-    notFound: {
-      title: "الصفحة غير موجودة - ستارتر Next.js",
-      description: "الصفحة التي تبحث عنها غير موجودة",
+      otp: {
+        title: "تحقق من الرمز",
+        description: "أدخل رمز التحقق الذي أرسلناه إليك",
+      },
+      reset: {
+        title: "تعيين كلمة مرور جديدة",
+        description: "اختر كلمة مرور جديدة لحسابك",
+      },
     },
   },
 

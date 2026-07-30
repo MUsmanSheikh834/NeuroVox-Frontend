@@ -1,34 +1,17 @@
 const layout = {
+  a11y: {
+    skipToContent: "Skip to main content",
+    mainNav: "Main navigation",
+    sidebarNav: "Sidebar navigation",
+  },
+
   // Header component
   header: {
-    logoText: "Dashboard", // Main app title shown beside the logo
-    logoAlt: "Dashboard Logo", // Accessible alt text for logo
-    goToHomeLabel: "Go to Home", // Used in aria-labels for accessibility
-    toggleSidebarLabel: "Toggle sidebar", // Tooltip or aria label for sidebar toggle
-    toggleMobileNavLabel: "Toggle mobile navigation", // Tooltip or aria label for mobile nav toggle
-    toggleThemeLabel: "Toggle theme", // Optional: used by ThemeToggle if you want localization
-    toggleLanguageLabel: "Change language", // Optional: for LanguageSwitcher accessibility
-    navigationLinks: [
-      { href: "/dashboard", title: "Dashboard", external: false },
-      { href: "/projects", title: "Projects", external: false },
-      { href: "/settings", title: "Settings", external: false },
-      { href: "/help", title: "Help Center", external: false },
-      { href: "https://docs.example.com", title: "Documentation", external: true },
-    ],
-    auth: {
-      loginLabel: "Sign in",
-      registerLabel: "Create account",
-      profileLabel: "My Profile",
-      logoutLabel: "Sign out",
-      loadingLabel: "Loading user...",
-    },
-    sidebarVisibleLabel: "Sidebar expanded",
-    sidebarHiddenLabel: "Sidebar collapsed",
-    mobileNavOpenLabel: "Mobile navigation opened",
-    mobileNavClosedLabel: "Mobile navigation closed",
-    lastUpdatedLabel: "Last updated",
-    userGreeting: "Welcome back",
-    noNotifications: "You're all caught up!",
+    logoText: "Next Boiler",
+    toggleSidebarLabel: "Toggle sidebar",
+    toggleMobileNavLabel: "Toggle mobile navigation",
+    searchPlaceholder: "Search…",
+    searchLabel: "Search",
   },
 
   sidebar: {
@@ -47,11 +30,6 @@ const layout = {
     footerVariant: "Variant",
     footerWidth: "Width",
     collapsedFooter: "Sidebar collapsed",
-    items: [
-      { href: "/", title: "Home" },
-      { href: "/dashboard", title: "Dashboard" },
-      { href: "/users", title: "Users" },
-    ],
   },
 
   // Footer component
@@ -77,6 +55,7 @@ const layout = {
     changelog: "Changelog",
 
     githubLabel: "GitHub",
+    emailLabel: "Email",
     githubAriaLabel: "Visit our GitHub profile",
     linkedinLabel: "LinkedIn",
     linkedinAriaLabel: "Visit our LinkedIn profile",

@@ -17,9 +17,10 @@ export default getRequestConfig(async ({ requestLocale }) => {
   const resolvedLocale = await requestLocale;
   const fallbackLocale = routing.defaultLocale;
 
-  const locale = routing.locales.includes(resolvedLocale as any)
-    ? (resolvedLocale as LocaleKey)
-    : fallbackLocale;
+  const isSupported = (value: string | undefined): value is LocaleKey =>
+    value !== undefined && (routing.locales as readonly string[]).includes(value);
+
+  const locale = isSupported(resolvedLocale) ? resolvedLocale : fallbackLocale;
 
   const messages = messagesMap[locale] ?? messagesMap[fallbackLocale as LocaleKey];
 
