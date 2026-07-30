@@ -28,10 +28,10 @@ autocompletes namespaces.
 ```
 i18n/messages/en/
   index.ts        Re-exports all namespaces
+  api.ts          ApiErrorKind → user-facing request failure messages
   auth.ts         Login, signup, reset, validation messages
   common.ts       Shared UI strings
   dashboard.ts    Dashboard copy
-  error.ts        Error and 404 pages
   layout.ts       Header, sidebar, footer, a11y labels
   metadata.ts     Page titles and descriptions
   navigation.ts   Nav item labels
