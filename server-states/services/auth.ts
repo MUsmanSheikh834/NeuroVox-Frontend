@@ -41,8 +41,51 @@ const otpResponseSchema = z.object({ resetToken: z.string().min(1) });
  * path covers both bad input and a bad response.
  */
 
+/**
+ * One demo account, so the boilerplate can be signed into with no backend running.
+ *
+ * ## Why this exists
+ *
+ * This app owns no API. Until `NEXT_PUBLIC_API_BASE_URL` points at something
+ * real, `/auth/login` is a connection refused and there is no way to see the
+ * signed-in half of the app at all. This is the smallest thing that unblocks
+ * that — one pair of credentials, not a mock layer.
+ *
+ * ## Why it cannot reach production
+ *
+ * The check is guarded on `NODE_ENV`, which Next replaces with a literal at
+ * build time, so `npm run build` evaluates the branch to `false` and the
+ * minifier deletes it. The credentials below are not a backdoor in a shipped
+ * bundle — they do not survive the build. Do not lift this guard, and do not
+ * copy this shape into any other service: the correct fix is a real API.
+ */
+const DEMO_EMAIL = "example@gmail.com";
+const DEMO_PASSWORD = "Password@123";
+
+const DEMO_SESSION: AuthResponse = {
+  token: "demo-token",
+  user: {
+    id: "demo-user",
+    name: "Demo User",
+    email: DEMO_EMAIL,
+  },
+};
+
 export async function login(input: { email: string; password: string }): Promise<AuthResponse> {
-  return api.post(endpoints.auth.login, loginSchema.parse(input), {
+  const credentials = loginSchema.parse(input);
+
+  if (
+    process.env.NODE_ENV !== "production" &&
+    credentials.email === DEMO_EMAIL &&
+    credentials.password === DEMO_PASSWORD
+  ) {
+    // Parsed, not returned raw — the demo session goes through the same
+    // boundary check as a real response, so it cannot drift from the schema
+    // the rest of the app is typed against.
+    return authResponseSchema.parse(DEMO_SESSION);
+  }
+
+  return api.post(endpoints.auth.login, credentials, {
     schema: authResponseSchema,
   });
 }

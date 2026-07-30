@@ -83,6 +83,33 @@ describe("server-states/auth", () => {
       expect(error.kind).toBe("parse");
       expect(error.message).toContain("token");
     });
+
+    /**
+     * The demo account exists so the app can be signed into with no backend
+     * running. Two properties matter and neither is obvious from reading the
+     * call site: it must not touch the network, and it must not recognise
+     * anything but the exact pair.
+     */
+    describe("the development demo account", () => {
+      it("returns a session without a request", async () => {
+        const result = await login({ email: "example@gmail.com", password: "Password@123" });
+
+        expect(result.token).toBeTruthy();
+        expect(result.user.email).toBe("example@gmail.com");
+        expect(fetchMock).not.toHaveBeenCalled();
+      });
+
+      it("does not short-circuit a near miss", async () => {
+        // The guard is an equality check, not a prefix or a case-insensitive
+        // one — a wrong password on the demo address must still hit the API.
+        fetchMock.mockResolvedValue(jsonResponse({ token: "token-abc", user: VALID_USER }));
+
+        await login({ email: "example@gmail.com", password: "Password@1234" });
+
+        expect(fetchMock).toHaveBeenCalled();
+        expect(lastRequest().url).toContain(endpoints.auth.login);
+      });
+    });
   });
 
   describe("signup", () => {
