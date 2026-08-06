@@ -84,11 +84,10 @@ export default async function proxy(request: NextRequest) {
   // Next.js reads the nonce back out of this *request* header and applies it to
   // the inline scripts it emits. next-intl forwards request headers onto its
   // rewrite, so the nonce survives the handoff below.
-  const requestHeaders = new Headers(request.headers);
-  requestHeaders.set("x-nonce", nonce);
-  requestHeaders.set("content-security-policy", csp);
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("content-security-policy", csp);
 
-  const response = intlMiddleware(new NextRequest(request, { headers: requestHeaders }));
+  const response = intlMiddleware(request);
 
   response.headers.set("content-security-policy", csp);
   for (const [header, value] of Object.entries(staticSecurityHeaders(isDev))) {
