@@ -1,46 +1,39 @@
 "use client";
-import { type PropsWithChildren, useMemo, useState, Suspense } from "react";
-import { Provider as ReduxProvider } from "react-redux";
-import { PersistGate } from "redux-persist/integration/react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { store, persistor } from "@/redux/store";
-import { ThemeProvider } from "@/providers/theme-provider";
-import { LayoutProvider } from "@/contexts/layout-context";
-import { GlobalLoadingProvider } from "@/contexts/global-loading-context";
-import { FirebaseNotificationProvider } from "@/providers/firebase-notification-provider";
-import Loader from "@/components/shared/loader";
-import GlobalLoader from "@/components/shared/global-loader";
-import { Toaster } from "@/components/ui/sonner";
-import { GoogleOAuthProvider } from "@react-oauth/google";
 
+import { type PropsWithChildren } from "react";
+import { QueryClientProvider } from "@tanstack/react-query";
+import { ThemeProvider } from "@/providers/theme-provider";
+import { FirebaseNotificationProvider } from "@/providers/firebase-notification-provider";
+import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { getQueryClient } from "@/server-states/query-client";
+
+/**
+ * Client-side provider stack.
+ *
+ * State lives in Zustand stores (`server-states/store/`), which need no provider — this
+ * tree only wires up things that genuinely require React context.
+ */
 export default function Providers({ children }: PropsWithChildren) {
-  const [queryClient] = useState(() => new QueryClient());
-  const fallback = useMemo(
-    () => <Loader isLoading={true} text="Next Boilerplate" variant="default" size="md" />,
-    []
-  );
+  // `getQueryClient` returns a per-request client on the server and a singleton
+  // in the browser. It replaces the previous `useState` factory so that Server
+  // Component prefetches and client queries share one cache — see
+  // `server-states/query-client.ts`.
+  const queryClient = getQueryClient();
 
   return (
-    <ReduxProvider store={store}>
-      <PersistGate loading={fallback} persistor={persistor}>
-        <QueryClientProvider client={queryClient}>
-          <GoogleOAuthProvider clientId={process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || ""}>
-            <ThemeProvider themes={["light", "dark", "ocean"]}>
-              <GlobalLoadingProvider>
-                <LayoutProvider>
-                  <FirebaseNotificationProvider autoRequest={false}>
-                    <Suspense fallback={fallback}>
-                      {children}
-                      <GlobalLoader />
-                      <Toaster />
-                    </Suspense>
-                  </FirebaseNotificationProvider>
-                </LayoutProvider>
-              </GlobalLoadingProvider>
-            </ThemeProvider>
-          </GoogleOAuthProvider>
-        </QueryClientProvider>
-      </PersistGate>
-    </ReduxProvider>
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider themes={["light", "dark", "ocean"]}>
+        {/* Mounted once here rather than per component. Each nested provider
+            starts its own delay timer and hover group, so per-instance
+            providers make tooltips behave inconsistently across the app. */}
+        <TooltipProvider delayDuration={200}>
+          <FirebaseNotificationProvider autoRequest={false}>
+            {children}
+            <Toaster />
+          </FirebaseNotificationProvider>
+        </TooltipProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
   );
 }

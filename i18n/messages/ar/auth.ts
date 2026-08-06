@@ -12,6 +12,7 @@ const auth = {
     forgotLink: "هل نسيت كلمة المرور؟",
     success: "تم تسجيل الدخول بنجاح",
     error: "فشل تسجيل الدخول",
+    invalidCredentials: "البريد الإلكتروني أو كلمة المرور غير صحيحة",
   },
 
   // Signup page
@@ -32,6 +33,7 @@ const auth = {
 
   // Forgot password page
   forgot: {
+    error: "فشل الطلب",
     title: "هل نسيت كلمة المرور؟",
     subtitle: "أدخل بريدك الإلكتروني وسنرسل لك رابطاً لإعادة تعيين كلمة المرور",
     emailLabel: "البريد الإلكتروني",
@@ -55,6 +57,7 @@ const auth = {
     verifiedMessage: "تم التحقق بنجاح",
     verifiedDescription: "تم التحقق من الرمز الخاص بك بنجاح.",
     verificationFailed: "فشل التحقق",
+    invalidCode: "هذا الرمز غير صحيح. تحقّق منه وحاول مرة أخرى.",
     resendSuccess: "تم إرسال الرمز مرة أخرى",
     resendSuccessDescription: "تم إرسال رمز تحقق جديد إلى بريدك الإلكتروني.",
     resendFailed: "فشل إعادة إرسال الرمز",
@@ -62,6 +65,7 @@ const auth = {
 
   // Reset password page
   reset: {
+    error: "فشل إعادة التعيين",
     title: "إعادة تعيين كلمة المرور",
     subtitle: "أدخل كلمة المرور الجديدة",
     newPasswordLabel: "كلمة المرور الجديدة",
@@ -74,24 +78,16 @@ const auth = {
 
   // Common validation messages
   validation: {
+    nameRequired: "الاسم مطلوب",
+    nameTooLong: "يجب ألا يزيد الاسم عن 80 حرفًا",
     emailRequired: "البريد الإلكتروني مطلوب",
-    emailInvalid: "يرجى إدخال بريد إلكتروني صحيح",
+    emailInvalid: "أدخل بريدًا إلكترونيًا صالحًا",
     passwordRequired: "كلمة المرور مطلوبة",
-    passwordMinLength: "يجب أن تكون كلمة المرور مكوّنة من 6 أحرف على الأقل",
+    passwordTooShort: "يجب أن تتكون كلمة المرور من {min} أحرف على الأقل",
+    confirmPasswordRequired: "أكّد كلمة المرور",
     passwordMismatch: "كلمتا المرور غير متطابقتين",
-    codeRequired: "رمز التحقق مطلوب",
-    nameMin: "يجب أن يكون الاسم مكوّناً من حرفين على الأقل",
-  },
-
-  // Common error messages
-  errors: {
-    loginFailed: "فشل تسجيل الدخول. يرجى التحقق من بياناتك.",
-    signupFailed: "فشل إنشاء الحساب. حاول مرة أخرى.",
-    resetFailed: "فشل إرسال رابط إعادة التعيين. حاول مرة أخرى.",
-    verificationFailed: "فشل التحقق. حاول مرة أخرى.",
-    passwordResetFailed: "فشل إعادة تعيين كلمة المرور. حاول مرة أخرى.",
-    networkError: "خطأ في الشبكة. يرجى التحقق من الاتصال.",
-    serverError: "خطأ في الخادم. يرجى المحاولة لاحقاً.",
+    otpRequired: "رمز التحقق مطلوب",
+    otpInvalid: "أدخل الرمز المكوّن من {length} أرقام",
   },
 
   // Auth buttons and navigation

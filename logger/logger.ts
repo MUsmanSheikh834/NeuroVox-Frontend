@@ -1,4 +1,5 @@
 import pino, { type LogEvent, type Logger as PinoLogger } from "pino";
+import { env } from "@/lib/env";
 
 /** Log level types */
 export type LogLevel = "error" | "warn" | "info" | "debug" | "trace" | "fatal" | "silent";
@@ -14,7 +15,8 @@ export interface LoggerConfig {
 
 /** Default configuration */
 let config: LoggerConfig = {
-  level: (process.env.NEXT_PUBLIC_LOG_LEVEL as LogLevel) || "debug",
+  // Validated as an enum in `lib/env.ts`, so no cast and no fallback.
+  level: env.NEXT_PUBLIC_LOG_LEVEL,
   events: {
     onLog: (event: LogEvent) => console.debug("[logger:onLog]", event),
   },
@@ -40,7 +42,7 @@ const LEVELS: Record<number, string> = {
 const createNoopLogger = (): PinoLogger => {
   const noop = () => {};
   const proxy = new Proxy({}, { get: () => noop }) as PinoLogger;
-  // @ts-ignore
+  // @ts-expect-error -- pino browser types do not model this shape
   proxy.child = () => proxy;
   return proxy;
 };
@@ -48,17 +50,9 @@ const createNoopLogger = (): PinoLogger => {
 /** Normalize Error objects for serialization */
 const normalizeLogMessage = (event: LogEvent): LogEvent => {
   event.messages = event.messages.map((msg) => {
-    if (msg && typeof msg === "object" && "stack" in msg) {
-      return {
-        err: {
-          // @ts-ignore
-          type: msg.type ?? typeof msg,
-          // @ts-ignore
-          stack: msg.stack,
-          // @ts-ignore
-          message: msg.message ?? String(msg),
-        },
-      };
+    // Errors do not survive JSON.stringify; flatten them into a plain object.
+    if (msg instanceof Error) {
+      return { err: { type: msg.name, stack: msg.stack, message: msg.message } };
     }
     return msg;
   });
@@ -74,15 +68,17 @@ export const logger: PinoLogger = isBrowser
       level: config.level || "debug",
       browser: {
         asObject: true,
-        write: (obj: any) => {
-          const levelName = LEVELS[obj.level] || obj.level || "info";
-          const msg = obj.msg || "";
+        write: (rawObj: unknown) => {
+          const obj = rawObj as { level?: number | string; msg?: string };
+          const levelName =
+            (typeof obj.level === "number" ? LEVELS[obj.level] : obj.level) ?? "info";
+          const msg = obj.msg ?? "";
 
           // Replace numeric level with readable one
           const readableLog = { ...obj, level: levelName };
 
           // Type-safe, bound console methods
-          const consoleMethods: Record<string, (...args: any[]) => void> = {
+          const consoleMethods: Record<string, (...args: unknown[]) => void> = {
             trace: console.trace.bind(console),
             debug: console.debug.bind(console),
             info: console.info.bind(console),

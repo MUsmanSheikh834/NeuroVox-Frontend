@@ -2,9 +2,13 @@
   "compilerOptions": {
     "lib": ["dom", "dom.iterable", "esnext"],
     "allowJs": true,
-    "target": "ES6",
+    "target": "ES2022",
     "skipLibCheck": true,
     "strict": true,
+    // Indexing an array or Record can miss — `arr[0]` and `record[key]` are
+    // typed as possibly-undefined so the miss has to be handled, not assumed
+    // away. This is the single highest-value flag beyond `strict`.
+    "noUncheckedIndexedAccess": true,
     "noEmit": true,
     "esModuleInterop": true,
     "module": "esnext",

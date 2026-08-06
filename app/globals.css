@@ -3,7 +3,13 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* `color-scheme` is what tells the browser to render its *own* surfaces to
+   match — form controls, scrollbars, the canvas behind the page during
+   overscroll, and the caret. Theme tokens alone do not reach any of those, so
+   without this a dark page still flashes a white canvas and draws light-styled
+   native widgets. */
 :root {
+  color-scheme: light;
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -40,6 +46,7 @@
 }
 
 .dark {
+  color-scheme: dark;
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.145 0 0);
@@ -74,7 +81,12 @@
   --sidebar-ring: oklch(0.439 0 0);
 }
 
+/* `ocean` is a light-scheme theme. It is a sibling of `light`, not of `dark`,
+   which is why the `dark:` utilities inside the shadcn components correctly do
+   not apply under it. If you add a dark variant of a custom theme, give it its
+   own class *and* `color-scheme: dark`. */
 .ocean {
+  color-scheme: light;
   --background: oklch(0.98 0.01 210);
   --foreground: oklch(0.18 0.03 210);
   --card: oklch(0.98 0.01 210);
@@ -178,199 +190,75 @@
   }
 }
 
-/* Global custom scrollbar styles */
-/* WebKit (Chrome, Edge, Safari) */
-*::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-*::-webkit-scrollbar-track {
-  background: var(--muted);
-}
-*::-webkit-scrollbar-thumb {
-  background-color: var(--border);
-  border-radius: 9999px;
-  border: 2px solid var(--muted);
-}
-*::-webkit-scrollbar-thumb:hover {
-  background-color: var(--ring);
-}
-
-/* Firefox */
-* {
+/* ── Scrollbars ──────────────────────────────────────────────────────────────
+   Scoped to the document rather than `*`, so components with their own scroll
+   container (Radix ScrollArea, `overflow-auto` panels) keep the browser default
+   and can style themselves. */
+html {
   scrollbar-width: thin;
   scrollbar-color: var(--border) var(--muted);
 }
 
-/* RTL Support for Urdu Language */
-[dir="rtl"] {
-  --tw-rotate: -180deg;
+html::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+html::-webkit-scrollbar-track {
+  background: var(--muted);
+}
+html::-webkit-scrollbar-thumb {
+  background-color: var(--border);
+  border-radius: 9999px;
+  border: 2px solid var(--muted);
+}
+html::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ring);
 }
 
-[dir="rtl"] .rtl\:space-x-reverse > :not([hidden]) ~ :not([hidden]) {
-  --tw-space-x-reverse: 1;
-}
+/* ── Right-to-left ───────────────────────────────────────────────────────────
+   Direction itself is handled by `<html dir>` (set per locale in the root
+   layout) plus Tailwind's logical utilities — `ms-`/`me-`, `ps-`/`pe-`,
+   `start-`/`end-`, `border-s`/`border-e`, and the `rtl:` variant. Use those in
+   components rather than adding rules here.
 
-[dir="rtl"] .rtl\:divide-x-reverse > :not([hidden]) ~ :not([hidden]) {
-  --tw-divide-x-reverse: 1;
-}
-
-/* Font support for Arabic/Urdu text */
+   What is left below is only what direction alone cannot express: the Urdu and
+   Arabic typefaces, and their looser line-height (Nastaliq needs the room). */
 .font-urdu {
   font-family:
     var(--font-urdu), "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Arial Unicode MS", "Tahoma",
     sans-serif;
   font-weight: 400;
-  text-align: right;
   line-height: 1.8;
 }
 
 .font-arabic {
   font-family: var(--font-arabic), "Noto Naskh Arabic", "Arial", "Tahoma", sans-serif;
   font-weight: 400;
-  text-align: right;
   line-height: 1.8;
 }
 
-/* Better RTL support for dropdowns and modals */
-[dir="rtl"] .dropdown-content {
-  right: 0;
-  left: auto;
-}
-
-[dir="rtl"] .tooltip {
-  right: 0;
-  left: auto;
-}
-
-/* RTL support for navigation */
-[dir="rtl"] .nav-item {
-  text-align: right;
-}
-
-/* RTL support for forms */
+/* Form controls do not reliably inherit `text-align` from the body. */
 [dir="rtl"] input,
 [dir="rtl"] textarea,
 [dir="rtl"] select {
   text-align: right;
-  direction: rtl;
 }
 
-/* RTL support for buttons with icons */
-[dir="rtl"] .btn-with-icon {
-  flex-direction: row-reverse;
-}
+/* ── Reduced motion ──────────────────────────────────────────────────────────
+   A user who has asked their OS for less motion means it: vestibular disorders
+   make large transitions genuinely unpleasant, not merely noisy.
 
-/* RTL improvements for dashboard layout */
-[dir="rtl"] .dashboard-card {
-  text-align: right;
-}
-
-[dir="rtl"] .sidebar-navigation {
-  direction: rtl;
-}
-
-/* RTL improvements for mobile navigation */
-[dir="rtl"] .mobile-nav-item {
-  text-align: right;
-  direction: rtl;
-}
-
-/* RTL improvements for responsive design */
-@media (max-width: 768px) {
-  [dir="rtl"] .mobile-sidebar {
-    right: 0;
-    left: auto;
+   Animations are reduced to near-instant rather than removed outright, because
+   `animation: none` can leave components that rely on an `animationend` event
+   (Radix exit transitions among them) stuck permanently open. `scroll-behavior`
+   is reset too — a smooth-scrolled page is the same problem in another form. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
-}
-
-/* Enhanced RTL spacing for Urdu text */
-[dir="rtl"] h1,
-[dir="rtl"] h2,
-[dir="rtl"] h3,
-[dir="rtl"] h4,
-[dir="rtl"] h5,
-[dir="rtl"] h6 {
-  text-align: right;
-  line-height: 1.6;
-  margin-bottom: 1rem;
-}
-
-[dir="rtl"] p {
-  text-align: right;
-  line-height: 1.8;
-  margin-bottom: 0.75rem;
-}
-
-/* Better spacing for RTL cards and components */
-[dir="rtl"] .card-header {
-  text-align: right;
-}
-
-[dir="rtl"] .card-title {
-  text-align: right;
-  margin-bottom: 0.5rem;
-}
-
-[dir="rtl"] .card-description {
-  text-align: right;
-  line-height: 1.7;
-}
-
-/* RTL button spacing */
-[dir="rtl"] .btn {
-  direction: rtl;
-}
-
-[dir="rtl"] .btn svg {
-  margin-left: 0.5rem;
-  margin-right: 0;
-}
-
-/* RTL flex improvements */
-[dir="rtl"] .flex-rtl {
-  flex-direction: row-reverse;
-}
-
-/* RTL table improvements */
-[dir="rtl"] table {
-  direction: rtl;
-}
-
-[dir="rtl"] th,
-[dir="rtl"] td {
-  text-align: right;
-}
-
-/* Scroll to Top Button Styles */
-.scroll-to-top-enter {
-  opacity: 0;
-  transform: translateY(20px);
-}
-
-.scroll-to-top-enter-active {
-  opacity: 1;
-  transform: translateY(0);
-  transition:
-    opacity 300ms,
-    transform 300ms;
-}
-
-.scroll-to-top-exit {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-.scroll-to-top-exit-active {
-  opacity: 0;
-  transform: translateY(20px);
-  transition:
-    opacity 300ms,
-    transform 300ms;
-}
-
-/* RTL support for scroll-to-top button */
-[dir="rtl"] .scroll-to-top {
-  left: 2rem;
-  right: auto;
 }

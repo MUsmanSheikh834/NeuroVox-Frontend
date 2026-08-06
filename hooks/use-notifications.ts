@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useCallback, useEffect, useState } from "react";
 import {
-  requestNotificationPermission,
   getCurrentFCMToken,
-  onForegroundMessage,
-  isNotificationSupported,
   getNotificationPermission,
+  isFirebaseConfigured,
+  isNotificationSupported,
+  onForegroundMessage,
+  requestNotificationPermission,
 } from "@/lib/firebase/firebase";
 import { createLogger } from "@/logger/logger";
 import { toast } from "sonner";
@@ -25,26 +26,31 @@ export interface UseNotificationsReturn {
   refreshToken: () => Promise<string | null>;
 }
 
+/**
+ * Push notification state.
+ *
+ * Every call into `lib/firebase/firebase.ts` loads the SDK on demand, so an app
+ * without `NEXT_PUBLIC_FIREBASE_*` configured never downloads it — this hook
+ * stays inert rather than erroring.
+ */
 export function useNotifications(): UseNotificationsReturn {
+  const isSupported = isFirebaseConfigured && isNotificationSupported();
+
+  // Read the real permission during the initial state computation rather than
+  // in an effect, so there is no render where a granted user looks "default".
+  // The function form keeps it off the server render.
+  const [permission, setPermission] = useState<NotificationPermissionState>(() =>
+    isSupported
+      ? ((getNotificationPermission() ?? "default") as NotificationPermissionState)
+      : "unsupported"
+  );
   const [fcmToken, setFcmToken] = useState<string | null>(null);
-  const [permission, setPermission] = useState<NotificationPermissionState>("default");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const isSupported = isNotificationSupported();
-
-  const checkPermission = useCallback(() => {
-    if (!isSupported) {
-      setPermission("unsupported");
-      return;
-    }
-    const currentPermission = getNotificationPermission();
-    setPermission((currentPermission || "default") as NotificationPermissionState);
-  }, [isSupported]);
-
   const requestPermission = useCallback(async (): Promise<string | null> => {
     if (!isSupported) {
-      setError("Notifications not supported");
+      setError("Notifications are not supported or Firebase is not configured");
       return null;
     }
 
@@ -53,22 +59,18 @@ export function useNotifications(): UseNotificationsReturn {
 
     try {
       const token = await requestNotificationPermission();
-      if (token) {
-        setFcmToken(token);
-        setPermission("granted");
-      } else {
-        checkPermission();
-      }
+      setPermission((getNotificationPermission() ?? "default") as NotificationPermissionState);
+      setFcmToken(token);
       return token;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed";
-      setError(errorMessage);
-      log.error({ error: err }, "Error requesting permission");
+      const message = err instanceof Error ? err.message : "Failed to request permission";
+      setError(message);
+      log.error({ error: err }, "Error requesting notification permission");
       return null;
     } finally {
       setIsLoading(false);
     }
-  }, [isSupported, checkPermission]);
+  }, [isSupported]);
 
   const refreshToken = useCallback(async (): Promise<string | null> => {
     if (!isSupported || permission !== "granted") return null;
@@ -81,56 +83,57 @@ export function useNotifications(): UseNotificationsReturn {
       setFcmToken(token);
       return token;
     } catch (err) {
-      const errorMessage = err instanceof Error ? err.message : "Failed";
-      setError(errorMessage);
-      log.error({ error: err }, "Error refreshing token");
+      const message = err instanceof Error ? err.message : "Failed to refresh token";
+      setError(message);
+      log.error({ error: err }, "Error refreshing FCM token");
       return null;
     } finally {
       setIsLoading(false);
     }
   }, [isSupported, permission]);
 
-  // Initialize token on mount
-  useEffect(() => {
-    checkPermission();
-
-    if (isSupported && Notification.permission === "granted") {
-      // Small delay to ensure SW is ready
-      setTimeout(() => {
-        getCurrentFCMToken().then((token) => {
-          if (token) {
-            setFcmToken(token);
-            log.info({ token }, "Initial token");
-          }
-        });
-      }, 500);
-    }
-  }, [checkPermission, isSupported]);
-
-  // Set up foreground listener
+  // Pick up an existing token for a user who already granted permission.
   useEffect(() => {
     if (!isSupported || permission !== "granted") return;
 
-    const unsubscribe = onForegroundMessage((payload) => {
-      toast.success(payload.notification?.title || "Notification", {
-        description: payload.notification?.body,
-        duration: 5000,
-        icon: "🔔",
-      });
-    });
+    let active = true;
+    getCurrentFCMToken()
+      .then((token) => {
+        if (active && token) setFcmToken(token);
+      })
+      .catch((err) => log.error({ error: err }, "Error reading the initial FCM token"));
 
     return () => {
-      unsubscribe && unsubscribe();
+      active = false;
     };
   }, [isSupported, permission]);
 
-  return {
-    fcmToken,
-    permission,
-    isSupported,
-    isLoading,
-    error,
-    requestPermission,
-    refreshToken,
-  };
+  // Foreground messages do not raise a system notification, so surface them.
+  useEffect(() => {
+    if (!isSupported || permission !== "granted") return;
+
+    let unsubscribe: (() => void) | undefined;
+    let cancelled = false;
+
+    onForegroundMessage((payload) => {
+      toast.success(payload.notification?.title ?? "Notification", {
+        description: payload.notification?.body,
+        duration: 5000,
+      });
+    })
+      .then((fn) => {
+        // The subscription resolves asynchronously; if the effect was cleaned
+        // up in the meantime, unsubscribe immediately instead of leaking.
+        if (cancelled) fn();
+        else unsubscribe = fn;
+      })
+      .catch((err) => log.error({ error: err }, "Failed to subscribe to foreground messages"));
+
+    return () => {
+      cancelled = true;
+      unsubscribe?.();
+    };
+  }, [isSupported, permission]);
+
+  return { fcmToken, permission, isSupported, isLoading, error, requestPermission, refreshToken };
 }

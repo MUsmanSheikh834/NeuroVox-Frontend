@@ -1,106 +1,109 @@
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
+import { buildContentSecurityPolicy, staticSecurityHeaders } from "./lib/security/csp";
+import { hasValidSession } from "./lib/auth/session";
 
 const intlMiddleware = createMiddleware(routing);
 
-export default function proxy(request: NextRequest) {
-  const pathname = request.nextUrl.pathname;
-  const locale = getLocaleFromPath(pathname);
+/**
+ * Routes that require a session. Anything matching is redirected to /login
+ * when no auth cookie is present.
+ */
+const PROTECTED_ROUTES = ["/dashboard"];
 
-  // Check if user is authenticated
-  const authToken = request.cookies.get("auth_token");
-  const userLoggedIn = request.cookies.get("user_logged_in");
-  const isAuthenticated = authToken || userLoggedIn;
+/** Auth routes. An already-signed-in visitor is bounced to the dashboard. */
+const AUTH_ROUTES = ["/login", "/signup", "/forgot"];
 
-  // Public routes (accessible without authentication)
-  const publicRoutes = [
-    /^\/(en|ur)\/login$/,
-    /^\/(en|ur)\/signup$/,
-    /^\/(en|ur)\/forgot$/,
-    /^\/(en|ur)\/otp$/,
-    /^\/(en|ur)\/reset$/,
-  ];
+/**
+ * Routes that are only reachable part-way through a multi-step auth flow.
+ * The `auth_flow` cookie records which step the user is on.
+ */
+const FLOW_ROUTES: Record<string, string> = {
+  "/otp": "awaiting-otp",
+  "/reset": "reset-password",
+};
 
-  const isPublicRoute = publicRoutes.some((route) => route.test(pathname));
+const LOCALE_PATTERN = new RegExp(`^/(${routing.locales.join("|")})(?=/|$)`);
 
-  // Root redirect - redirect to login if not authenticated, otherwise to home
-  if (pathname === "/") {
-    if (!isAuthenticated) {
-      return NextResponse.redirect(new URL(`/${routing.defaultLocale}/login`, request.url));
-    }
-    return NextResponse.redirect(new URL(`/${routing.defaultLocale}/`, request.url));
-  }
-
-  // Home page protection - redirect to login if not authenticated
-  if (pathname.match(/^\/(en|ur)\/?$/) || pathname.match(/^\/(en|ur)\/home$/)) {
-    if (!isAuthenticated) {
-      return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
-    }
-  }
-
-  // OTP page protection - check auth flow
-  if (pathname.match(/^\/(en|ur)\/otp$/)) {
-    const authFlowData = request.cookies.get("auth_flow");
-    let authFlow = null;
-    try {
-      authFlow = authFlowData ? JSON.parse(authFlowData.value) : null;
-    } catch {
-      authFlow = null;
-    }
-
-    if (!authFlow || authFlow.step !== "awaiting-otp") {
-      return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
-    }
-  }
-
-  // Reset password page protection - check auth flow
-  if (pathname.match(/^\/(en|ur)\/reset$/)) {
-    const authFlowData = request.cookies.get("auth_flow");
-    let authFlow = null;
-    try {
-      authFlow = authFlowData ? JSON.parse(authFlowData.value) : null;
-    } catch {
-      authFlow = null;
-    }
-
-    if (!authFlow || authFlow.step !== "reset-password" || !authFlow.resetToken) {
-      return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
-    }
-  }
-
-  // Private routes - require authentication (except public routes)
-  if (!isPublicRoute && !isAuthenticated) {
-    // Allow access to dashboard and other protected routes only if authenticated
-    const protectedRoutes = [
-      /^\/(en|ur)\/dashboard/,
-      /^\/(en|ur)\/profile/,
-      /^\/(en|ur)\/settings/,
-      /^\/(en|ur)\/analytics/,
-      /^\/(en|ur)\/users$/,
-    ];
-
-    const isProtectedRoute = protectedRoutes.some((route) => route.test(pathname));
-
-    if (isProtectedRoute) {
-      return NextResponse.redirect(new URL(`/${locale}/login`, request.url));
-    }
-  }
-
-  // Authenticated users trying to access auth pages - redirect to home
-  if (isAuthenticated && pathname.match(/^\/(en|ur)\/(login|signup|forgot)$/)) {
-    return NextResponse.redirect(new URL(`/${locale}/`, request.url));
-  }
-
-  // Continue with intl middleware
-  return intlMiddleware(request);
+/** Split "/en/dashboard" into its locale and the locale-less pathname. */
+function parsePathname(pathname: string): { locale: string; route: string } {
+  const match = pathname.match(LOCALE_PATTERN);
+  const locale = match?.[1];
+  if (!match || !locale) return { locale: routing.defaultLocale, route: pathname };
+  return { locale, route: pathname.slice(match[0].length) || "/" };
 }
 
-function getLocaleFromPath(pathname: string): string {
-  const match = pathname.match(/^\/(en|ur)/);
-  return match?.[1] || routing.defaultLocale;
+function matches(route: string, patterns: string[]): boolean {
+  return patterns.some((pattern) => route === pattern || route.startsWith(`${pattern}/`));
+}
+
+function readAuthFlowStep(request: NextRequest): string | null {
+  const raw = request.cookies.get("auth_flow")?.value;
+  if (!raw) return null;
+  try {
+    return (JSON.parse(raw) as { step?: string }).step ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Next.js 16 middleware (named `proxy.ts`).
+ *
+ * Order matters: auth redirects first (cheapest, and a redirect needs no CSP),
+ * then security headers, then next-intl for the locale prefix.
+ */
+export default async function proxy(request: NextRequest) {
+  const { locale, route } = parsePathname(request.nextUrl.pathname);
+
+  // `hasValidSession` is the one place session validity is decided — see the
+  // note there about verifying a real JWT before going to production.
+  const isAuthenticated = await hasValidSession(request);
+
+  const redirectTo = (target: string) =>
+    NextResponse.redirect(new URL(`/${locale}${target}`, request.url));
+
+  if (matches(route, PROTECTED_ROUTES) && !isAuthenticated) {
+    return redirectTo("/login");
+  }
+
+  if (matches(route, AUTH_ROUTES) && isAuthenticated) {
+    return redirectTo("/dashboard");
+  }
+
+  const requiredStep = FLOW_ROUTES[route];
+  if (requiredStep && readAuthFlowStep(request) !== requiredStep) {
+    return redirectTo("/login");
+  }
+
+  const isDev = process.env.NODE_ENV === "development";
+  const nonce = crypto.randomUUID().replace(/-/g, "");
+  const csp = buildContentSecurityPolicy(nonce, isDev);
+
+  // Next.js reads the nonce back out of this *request* header and applies it to
+  // the inline scripts it emits. next-intl forwards request headers onto its
+  // rewrite, so the nonce survives the handoff below.
+  request.headers.set("x-nonce", nonce);
+  request.headers.set("content-security-policy", csp);
+
+  const response = intlMiddleware(request);
+
+  response.headers.set("content-security-policy", csp);
+  for (const [header, value] of Object.entries(staticSecurityHeaders(isDev))) {
+    response.headers.set(header, value);
+  }
+
+  return response;
 }
 
 export const config = {
-  matcher: ["/((?!_next|favicon.ico|api|trpc|.*\\..*).*)"],
+  // Skip Next internals, `/api/*`, and anything with a file extension.
+  //
+  // This app ships no route handlers — requests go to the backend named in
+  // `server-states/endpoints.ts` — so the `api` exclusion matches nothing today.
+  // It stays because without it, the first Route Handler anyone adds gets
+  // locale-redirected to `/en/api/...` instead of running. Keeping it costs
+  // nothing and removes a trap.
+  matcher: ["/((?!_next|api|.*\\..*).*)"],
 };

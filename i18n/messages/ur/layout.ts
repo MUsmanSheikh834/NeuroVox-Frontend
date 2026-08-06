@@ -1,9 +1,17 @@
 const layout = {
+  a11y: {
+    skipToContent: "مرکزی مواد پر جائیں",
+    mainNav: "مرکزی نیویگیشن",
+    sidebarNav: "سائیڈ بار نیویگیشن",
+  },
+
   // ہیڈر کمپوننٹ
   header: {
     logoText: "ڈیش بورڈ",
     toggleSidebarLabel: "سائیڈ بار تبدیل کریں",
     toggleMobileNavLabel: "موبائل نیویگیشن تبدیل کریں",
+    searchPlaceholder: "تلاش کریں…",
+    searchLabel: "تلاش",
   },
 
   // سائیڈ بار کمپوننٹ
@@ -23,11 +31,6 @@ const layout = {
     footerVariant: "ویریئنٹ",
     footerWidth: "چوڑائی",
     collapsedFooter: "سائڈ بار سمیٹی گئی ہے",
-    items: [
-      { href: "/", title: "ہوم" },
-      { href: "/dashboard", title: "ڈیش بورڈ" },
-      { href: "/users", title: "صارفین" },
-    ],
   },
 
   // فوٹر کمپوننٹ
@@ -53,6 +56,7 @@ const layout = {
     changelog: "تبدیلیوں کی تفصیلات",
 
     githubLabel: "گِٹ ہب",
+    emailLabel: "ای میل",
     githubAriaLabel: "ہمارا گِٹ ہب پروفائل دیکھیں",
     linkedinLabel: "لنکڈ اِن",
     linkedinAriaLabel: "ہمارا لنکڈ اِن پروفائل دیکھیں",
@@ -128,16 +132,6 @@ const layout = {
   },
 
   // نیویگیشن آئٹمز
-  navigation: {
-    dashboard: "ڈیش بورڈ",
-    analytics: "تجزیات",
-    reports: "رپورٹس",
-    settings: "سیٹنگز",
-    users: "صارفین",
-    profile: "پروفائل",
-    help: "مدد",
-    documentation: "دستاویزات",
-  },
 } as const;
 
 export default layout;

@@ -1,82 +1,10 @@
 const pages = {
   home: {
-    // مرکزی ہیرو سیکشن
-    hero: {
-      title: "تیزی سے بنائیں ایک قابلِ تشکیل، ٹائپ شدہ اور اسکیل ایبل Next.js اسٹارٹر کے ساتھ",
-      description:
-        "اس میں شامل ہے Redux Toolkit + Persist، React Query، Zod + React Hook Form، next-themes کے ساتھ لائٹ/ڈارک/اوشن موڈز، axios انٹرسیپٹرز کے ساتھ، اور ایک طاقتور کنفیگریبل لےآؤٹ سسٹم جو ویب سائٹس، ڈیش بورڈز اور پورٹلز کے مطابق ڈھل جاتا ہے۔",
-      primaryButton: "ڈیش بورڈ کھولیں",
-      primaryButtonLabel: "ڈیش بورڈ کھولیں",
-      secondaryButton: "لےآؤٹ سیٹنگز آزمائیں",
-      secondaryButtonLabel: "لےآؤٹ سیٹنگز آزمائیں",
-    },
-
-    // فیچر شوکیس
-    features: {
-      layoutSystemTitle: "قابلِ تشکیل لےآؤٹ سسٹم",
-      layoutSystemDescription:
-        "ہیڈرز، سائیڈبارز، فوٹرز اور مواد کے لےآؤٹس کو حقیقی وقت میں ڈائنامکلی ترتیب دیں۔",
-      layoutSystemIcon: "🎨",
-    },
-
-    // نیویگیشن
-    navigation: {
-      home: "ہوم",
-      dashboard: "ڈیش بورڈ",
-      settings: "سیٹنگز",
-      docs: "دستاویزات",
-      about: "ہمارے بارے میں",
-    },
-  },
-
-  error: {
-    // 404 صفحہ نہیں ملا
-    notFound: {
-      title: "صفحہ نہیں ملا",
-      description: "جس صفحے کی آپ تلاش کر رہے ہیں وہ موجود نہیں یا منتقل کر دیا گیا ہے۔",
-      heading: "404",
-      primaryButton: "ہوم پر جائیں",
-      secondaryButton: "واپس جائیں",
-      refreshButton: "ریفریش کریں",
-      searchTitle: "مشہور صفحات",
-      autoRedirectMessage: "{count} سیکنڈز میں ہوم پیج پر ری ڈائریکٹ کیا جا رہا ہے...",
-      cancelRedirect: "منسوخ کریں",
-      supportText: "اگر آپ کو لگتا ہے کہ یہ ایک غلطی ہے تو براہ کرم",
-      contactSupport: "سپورٹ سے رابطہ کریں",
-    },
-
-    // عالمی خرابی کا صفحہ
-    globalError: {
-      title: "کچھ غلط ہو گیا!",
-      description: "ایک غیر متوقع خرابی پیش آگئی",
-      subtitle:
-        "ایک غیر متوقع خرابی ہوئی ہے۔ ہماری ٹیم کو مطلع کر دیا گیا ہے اور وہ اس کی جانچ کرے گی۔",
-      tryAgainButton: "دوبارہ کوشش کریں",
-      goHomeButton: "ہوم پر جائیں",
-      errorDetailsTitle: "خرابی کی تفصیلات (ڈیولپمنٹ)",
-      errorIdLabel: "خرابی ID:",
-      notifiedMessage: "ہماری ٹیم کو اطلاع دے دی گئی ہے اور وہ جانچ کرے گی۔",
-    },
-
-    // عام خرابی کے ایکشنز
-    actions: {
-      retry: "دوبارہ کوشش کریں",
-      goHome: "ہوم پر جائیں",
-      goBack: "واپس جائیں",
-      refresh: "ریفریش کریں",
-      reload: "ری لوڈ کریں",
-      contactSupport: "سپورٹ سے رابطہ کریں",
-      reportIssue: "مسئلہ رپورٹ کریں",
-    },
-
-    // خرابی کی اسٹیٹس میسجز
-    status: {
-      loading: "لوڈ ہو رہا ہے...",
-      retrying: "دوبارہ کوشش کی جا رہی ہے...",
-      redirecting: "ری ڈائریکٹ کیا جا رہا ہے...",
-      notified: "ٹیم کو اطلاع دے دی گئی ہے",
-      investigating: "تحقیقات جاری ہیں",
-    },
+    title: "آپ کی Next.js ایپ یہاں سے شروع ہوتی ہے",
+    description:
+      "ٹائپ شدہ روٹنگ اور i18n، Zustand اور React Query کے ساتھ اسٹیٹ، Zod سے تصدیق شدہ فارمز، اور تھیم والی کمپوننٹ لائبریری — سب پہلے سے تیار۔",
+    primaryAction: "ڈیش بورڈ کھولیں",
+    secondaryAction: "سائن ان",
   },
 } as const;
 

@@ -12,6 +12,7 @@ const auth = {
     forgotLink: "Forgot your password?",
     success: "Logged in",
     error: "Login failed",
+    invalidCredentials: "Invalid email or password",
   },
 
   // Signup page
@@ -32,6 +33,7 @@ const auth = {
 
   // Forgot password page
   forgot: {
+    error: "Request failed",
     title: "Forgot your password?",
     subtitle: "Enter your email address and we'll send you a link to reset your password",
     emailLabel: "Email",
@@ -55,6 +57,7 @@ const auth = {
     verifiedMessage: "Verified successfully",
     verifiedDescription: "Your code has been verified successfully.",
     verificationFailed: "Verification failed",
+    invalidCode: "That code isn't valid. Check it and try again.",
     resendSuccess: "Code resent",
     resendSuccessDescription: "A new verification code has been sent to your email.",
     resendFailed: "Failed to resend code",
@@ -62,6 +65,7 @@ const auth = {
 
   // Reset password page
   reset: {
+    error: "Reset failed",
     title: "Reset your password",
     subtitle: "Enter your new password",
     newPasswordLabel: "New password",
@@ -74,25 +78,16 @@ const auth = {
 
   // Common validation messages
   validation: {
+    nameRequired: "Name is required",
+    nameTooLong: "Name must be 80 characters or fewer",
     emailRequired: "Email is required",
-    emailInvalid: "Please enter a valid email address",
+    emailInvalid: "Enter a valid email address",
     passwordRequired: "Password is required",
-    passwordMinLength: "Password must be at least 6 characters",
+    passwordTooShort: "Password must be at least {min} characters",
+    confirmPasswordRequired: "Confirm your password",
     passwordMismatch: "Passwords do not match",
-    codeRequired: "Verification code is required",
-    codeInvalid: "Invalid verification code",
-    nameMin: "Name must be at least 2 characters",
-  },
-
-  // Common error messages
-  errors: {
-    loginFailed: "Login failed. Please check your credentials.",
-    signupFailed: "Sign up failed. Please try again.",
-    resetFailed: "Failed to send reset link. Please try again.",
-    verificationFailed: "Verification failed. Please try again.",
-    passwordResetFailed: "Password reset failed. Please try again.",
-    networkError: "Network error. Please check your connection.",
-    serverError: "Server error. Please try again later.",
+    otpRequired: "Verification code is required",
+    otpInvalid: "Enter the {length}-digit code",
   },
 
   // Auth buttons and navigation

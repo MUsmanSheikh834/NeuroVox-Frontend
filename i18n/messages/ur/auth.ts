@@ -12,6 +12,7 @@ const auth = {
     forgotLink: "کیا آپ پاس ورڈ بھول گئے؟",
     success: "لاگ ان ہو گیا",
     error: "لاگ ان ناکام",
+    invalidCredentials: "ای میل یا پاس ورڈ غلط ہے",
   },
 
   // Signup page
@@ -32,6 +33,7 @@ const auth = {
 
   // Forgot password page
   forgot: {
+    error: "درخواست ناکام",
     title: "کیا آپ پاس ورڈ بھول گئے؟",
     subtitle: "اپنا ای میل ایڈریس درج کریں اور ہم آپ کو پاس ورڈ ری سیٹ کرنے کا لنک بھیجیں گے",
     emailLabel: "ای میل",
@@ -55,6 +57,7 @@ const auth = {
     verifiedMessage: "کامیابی سے تصدیق ہو گئی",
     verifiedDescription: "آپ کا کوڈ کامیابی سے تصدیق ہو گیا ہے۔",
     verificationFailed: "تصدیق ناکام ہو گئی",
+    invalidCode: "یہ کوڈ درست نہیں ہے۔ اسے چیک کریں اور دوبارہ کوشش کریں۔",
     resendSuccess: "کوڈ دوبارہ بھیج دیا گیا",
     resendSuccessDescription: "ایک نیا تصدیقی کوڈ آپ کے ای میل پر بھیج دیا گیا ہے۔",
     resendFailed: "کوڈ دوبارہ بھیجنے میں ناکامی",
@@ -62,6 +65,7 @@ const auth = {
 
   // Reset password page
   reset: {
+    error: "ری سیٹ ناکام",
     title: "اپنا پاس ورڈ ری سیٹ کریں",
     subtitle: "اپنا نیا پاس ورڈ درج کریں",
     newPasswordLabel: "نیا پاس ورڈ",
@@ -74,24 +78,16 @@ const auth = {
 
   // Common validation messages
   validation: {
-    emailRequired: "ای میل لازمی ہے",
-    emailInvalid: "براہ کرم درست ای میل درج کریں",
-    passwordRequired: "پاس ورڈ لازمی ہے",
-    passwordMinLength: "پاس ورڈ کم از کم 6 حروف کا ہونا چاہئے",
+    nameRequired: "نام درکار ہے",
+    nameTooLong: "نام زیادہ سے زیادہ 80 حروف کا ہو سکتا ہے",
+    emailRequired: "ای میل درکار ہے",
+    emailInvalid: "درست ای میل ایڈریس درج کریں",
+    passwordRequired: "پاس ورڈ درکار ہے",
+    passwordTooShort: "پاس ورڈ کم از کم {min} حروف کا ہونا چاہیے",
+    confirmPasswordRequired: "اپنے پاس ورڈ کی تصدیق کریں",
     passwordMismatch: "پاس ورڈ میل نہیں کھاتے",
-    codeRequired: "تصدیقی کوڈ لازمی ہے",
-    nameMin: "نام کم از کم 2 حروف کا ہونا چاہئے",
-  },
-
-  // Common error messages
-  errors: {
-    loginFailed: "لاگ ان ناکام ہو گیا۔ براہ کرم اپنی تفصیلات چیک کریں۔",
-    signupFailed: "اکاؤنٹ بنانا ناکام ہو گیا۔ دوبارہ کوشش کریں۔",
-    resetFailed: "ری سیٹ لنک بھیجنے میں ناکامی۔ دوبارہ کوشش کریں۔",
-    verificationFailed: "تصدیق ناکام ہو گئی۔ دوبارہ کوشش کریں۔",
-    passwordResetFailed: "پاس ورڈ ری سیٹ ناکام ہو گیا۔ دوبارہ کوشش کریں۔",
-    networkError: "نیٹ ورک کی خرابی۔ براہ کرم اپنا کنکشن چیک کریں۔",
-    serverError: "سرور کی خرابی۔ براہ کرم بعد میں دوبارہ کوشش کریں۔",
+    otpRequired: "تصدیقی کوڈ درکار ہے",
+    otpInvalid: "{length} ہندسوں کا کوڈ درج کریں",
   },
 
   // Auth buttons and navigation
