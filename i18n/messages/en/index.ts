@@ -6,6 +6,7 @@ import pages from "./pages";
 import common from "./common";
 import metadata from "./metadata";
 import navigation from "./navigation";
+import neurovox from "./neurovox";
 
 const messages = {
   api,
@@ -16,6 +17,7 @@ const messages = {
   common,
   metadata,
   navigation,
+  neurovox,
 } as const;
 
 export default messages;

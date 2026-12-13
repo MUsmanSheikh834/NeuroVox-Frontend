@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { alternatesFor } from "@/lib/seo/alternates";
 import type { Locale } from "@/i18n/routing";
-import { HomeHero } from "./_components/home-hero";
+import { OverviewScreen } from "./_components/overview-screen";
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -19,11 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function HomePage({ params }: Props) {
   const { locale } = await params;
-
-  // Without this the server-side `getTranslations` in the tree below opts the
-  // route into dynamic rendering, and the `generateStaticParams` on the locale
-  // segment stops paying off. Every page that translates on the server needs it.
   setRequestLocale(locale);
 
-  return <HomeHero />;
+  return <OverviewScreen />;
 }

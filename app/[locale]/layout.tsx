@@ -6,7 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from "next-intl/server
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Analytics } from "@vercel/analytics/next";
-import { urduFont, arabicFont } from "@/lib/fonts/fonts";
+import { urduFont, arabicFont, neurovoxDisplayFont, neurovoxBodyFont } from "@/lib/fonts/fonts";
 import { routing, isRtlLocale, type Locale } from "@/i18n/routing";
 import { SITE_URL } from "@/lib/seo/site";
 import { alternatesFor } from "@/lib/seo/alternates";
@@ -79,7 +79,7 @@ export default async function RootLayout({ children, params }: Props) {
   const isRtl = isRtlLocale(locale);
 
   // Latin text always uses Geist; Urdu and Arabic each get their own face.
-  const fontVariables = `${GeistSans.variable} ${GeistMono.variable} ${urduFont.variable} ${arabicFont.variable}`;
+  const fontVariables = `${GeistSans.variable} ${GeistMono.variable} ${neurovoxDisplayFont.variable} ${neurovoxBodyFont.variable} ${urduFont.variable} ${arabicFont.variable}`;
   const bodyFont = isRtl ? (locale === "ar" ? "font-arabic" : "font-urdu") : "font-sans";
 
   return (

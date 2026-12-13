@@ -24,8 +24,13 @@
  * replace `'unsafe-inline'` with `'nonce-…' 'strict-dynamic'`. Re-run the
  * nonce check in the README before trusting it.
  */
+import { env } from "@/lib/env";
+
 export function buildContentSecurityPolicy(nonce: string, isDev: boolean): string {
   void nonce; // Reserved for the nonce migration described above.
+  const apiOrigin = new URL(env.NEXT_PUBLIC_API_BASE_URL).origin;
+  const isLocalHttp =
+    apiOrigin.startsWith("http://localhost") || apiOrigin.startsWith("http://127.0.0.1");
 
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
@@ -47,6 +52,7 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
     // rest of `lib/firebase/` if you are not using push notifications.
     "connect-src": [
       "'self'",
+      apiOrigin,
       "https://*.googleapis.com",
       "https://*.firebaseio.com",
       "wss://*.firebaseio.com",
@@ -67,7 +73,7 @@ export function buildContentSecurityPolicy(nonce: string, isDev: boolean): strin
     .map(([directive, values]) => `${directive} ${values.join(" ")}`)
     .join("; ");
 
-  return isDev ? policy : `${policy}; upgrade-insecure-requests`;
+  return isDev || isLocalHttp ? policy : `${policy}; upgrade-insecure-requests`;
 }
 
 /**

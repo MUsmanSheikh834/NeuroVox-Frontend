@@ -27,4 +27,23 @@ export const queryKeys = {
     all: ["session"] as const,
     current: () => [...queryKeys.session.all, "current"] as const,
   },
+
+  neurovox: {
+    all: ["neurovox"] as const,
+    health: () => [...queryKeys.neurovox.all, "health"] as const,
+    cases: () => [...queryKeys.neurovox.all, "cases"] as const,
+    volumePacks: () => [...queryKeys.neurovox.all, "volume-pack"] as const,
+    volumePack: (caseId: string, modality: string, operatingPoint: string) =>
+      [...queryKeys.neurovox.volumePacks(), caseId, modality, operatingPoint] as const,
+    compression: (params: {
+      caseId: string;
+      modality: string;
+      operatingPoint: string;
+      ganRefinement: boolean;
+    }) => [...queryKeys.neurovox.all, "compression", params] as const,
+    federated: (params: { algorithm: string; partition: string; numClients: number }) =>
+      [...queryKeys.neurovox.all, "federated", params] as const,
+    molecular: () => [...queryKeys.neurovox.all, "molecular"] as const,
+    datasets: () => [...queryKeys.neurovox.all, "datasets"] as const,
+  },
 } as const;

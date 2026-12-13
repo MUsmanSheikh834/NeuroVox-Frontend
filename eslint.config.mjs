@@ -15,6 +15,8 @@ const config = [
       "node_modules/**",
       "build/**",
       "coverage/**",
+      "test-results/**",
+      "playwright-report/**",
       "next-env.d.ts",
       // Ships as-is to the browser; not part of the TypeScript program.
       "public/**",

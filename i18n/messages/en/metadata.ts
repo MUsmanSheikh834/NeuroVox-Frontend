@@ -1,16 +1,37 @@
 const metadata = {
   // Default metadata
   default: {
-    title: "Next.js Starter",
-    description: "A modern Next.js starter with TypeScript, Tailwind CSS, and more",
-    keywords: "nextjs, typescript, tailwindcss, starter, template",
+    title: "NeuroVox — Radiogenomic 3D MRI Workstation",
+    description:
+      "Federated 3D Brain Tumor Segmentation with Learned Volumetric MRI Compression and WHO 2021 Molecular Identification",
+    keywords: "neurovox, brats, 3d unet, federated learning, mri compression, radiogenomics",
   },
 
   // Page-specific metadata
   pages: {
     home: {
-      title: "Home",
-      description: "Welcome to our modern Next.js starter template",
+      title: "Overview",
+      description: "Privacy-Aware Radiogenomic AI for 3D Brain Tumor Analysis",
+    },
+    workspace: {
+      title: "3D Workspace",
+      description: "Interactive 3D Brain MRI & Tumor Sub-Region Segmentation Viewer",
+    },
+    compression: {
+      title: "Compression Lab",
+      description: "Task-Aware Learned Volumetric MRI Compression & Reconstruction Evaluation",
+    },
+    federated: {
+      title: "Federated Learning",
+      description: "Multi-Institution Flower Federated Training & Communication Monitor",
+    },
+    molecular: {
+      title: "Molecular & Bridge",
+      description: "WHO 2021 CNS Molecular Marker Prediction & Synthetic Bridge Ablations",
+    },
+    datasets: {
+      title: "Datasets & Reports",
+      description: "Cohort Registry, Patient-Level Split Audit & Reproducible Export Center",
     },
     dashboard: {
       title: "Dashboard",
@@ -42,7 +63,7 @@ const metadata = {
 
   // Open Graph metadata
   openGraph: {
-    siteName: "Next.js Starter",
+    siteName: "NeuroVox",
     type: "website",
     locale: "en_US",
   },

@@ -43,4 +43,17 @@ export const endpoints = {
   posts: {
     list: "/posts",
   },
+  neurovox: {
+    health: "/health",
+    cases: "/cases",
+    uploadCase: "/cases/upload",
+    volumePack: (caseId: string) => `/cases/${encodeURIComponent(caseId)}/volume-pack`,
+    runPipeline: (caseId: string) => `/cases/${encodeURIComponent(caseId)}/run-pipeline`,
+    compressionLab: "/compression/lab",
+    encodeDecode: "/compression/encode-decode",
+    federatedMonitor: "/federated/monitor",
+    molecularBridge: "/molecular/bridge",
+    datasetsOverview: "/datasets/overview",
+    exportBundle: "/datasets/export",
+  },
 } as const;

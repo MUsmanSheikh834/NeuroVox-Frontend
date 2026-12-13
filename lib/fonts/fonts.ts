@@ -1,10 +1,30 @@
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import { Noto_Nastaliq_Urdu, Noto_Naskh_Arabic } from "next/font/google";
+import {
+  Commissioner,
+  Noto_Naskh_Arabic,
+  Noto_Nastaliq_Urdu,
+  Red_Hat_Display,
+} from "next/font/google";
 
-// English fonts (existing)
+// Existing boilerplate fonts
 export const geistSans = GeistSans;
 export const geistMono = GeistMono;
+
+// NeuroVox Radiology Workstation typography (self-hosted via next/font)
+export const neurovoxDisplayFont = Red_Hat_Display({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-nv-display",
+  display: "swap",
+});
+
+export const neurovoxBodyFont = Commissioner({
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+  variable: "--font-nv-body",
+  display: "swap",
+});
 
 // Urdu font - Noto Nastaliq Urdu for Urdu language
 export const urduFont = Noto_Nastaliq_Urdu({

@@ -126,6 +126,40 @@
   --font-mono: var(--font-geist-mono);
   --font-urdu: var(--font-urdu);
   --font-arabic: var(--font-arabic);
+  --font-nv-display: var(--font-nv-display), "Red Hat Display", sans-serif;
+  --font-nv-body: var(--font-nv-body), "Commissioner", sans-serif;
+  --font-nv-mono: var(--font-geist-mono), "Red Hat Mono", monospace;
+  --color-nv-surface: #0b0f17;
+  --color-nv-imaging: #04060a;
+  --color-nv-low: #0e131d;
+  --color-nv-panel: #121826;
+  --color-nv-high: #1a2234;
+  --color-nv-highest: #242e42;
+  --color-nv-fg: #f1f5f9;
+  --color-nv-muted: #94a3b8;
+  --color-nv-outline: #334155;
+  --color-nv-border: #1f2937;
+  --color-nv-cyan: #06b6d4;
+  --color-nv-on-cyan: #001f26;
+  --color-nv-cyan-box: #003640;
+  --color-nv-on-cyan-box: #acedff;
+  --color-nv-indigo: #8083ff;
+  --color-nv-indigo-accent: #6366f1;
+  --color-nv-indigo-box: #1e1b4b;
+  --color-nv-on-indigo-box: #e1e0ff;
+  --color-nv-emerald: #10b981;
+  --color-nv-emerald-box: #064e3b;
+  --color-nv-on-emerald-box: #6ee7b7;
+  --color-nv-amber: #f59e0b;
+  --color-nv-on-amber: #2a1700;
+  --color-nv-amber-box: #451a03;
+  --color-nv-on-amber-box: #fcd34d;
+  --color-nv-rose: #f43f5e;
+  --color-nv-rose-box: #4c0519;
+  --color-nv-on-rose-box: #fda4af;
+  --color-tumor-wt: #06b6d4;
+  --color-tumor-tc: #f59e0b;
+  --color-tumor-et: #f43f5e;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -261,4 +295,47 @@ html::-webkit-scrollbar-thumb:hover {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* ── NeuroVox Radiology Workstation Controls ─────────────────────────────── */
+input[type="range"].nv-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #1f2937;
+  height: 4px;
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type="range"].nv-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 11px;
+  height: 11px;
+  border-radius: 9999px;
+  background: #06b6d4;
+  cursor: pointer;
+  border: 1px solid #0b0f17;
+}
+
+input[type="range"].nv-slider-amber::-webkit-slider-thumb {
+  background: #f59e0b;
+}
+
+input[type="range"].nv-slider-rose::-webkit-slider-thumb {
+  background: #f43f5e;
+}
+
+.nv-scroll::-webkit-scrollbar {
+  width: 4px;
+  height: 4px;
+}
+
+.nv-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.nv-scroll::-webkit-scrollbar-thumb {
+  background: #1f2937;
+  border-radius: 9999px;
 }

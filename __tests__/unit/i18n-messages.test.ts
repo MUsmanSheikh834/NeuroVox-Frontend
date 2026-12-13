@@ -61,7 +61,20 @@ describe("routing configuration", () => {
   });
 
   it("declares every route the app renders", () => {
-    const expected = ["/", "/dashboard", "/login", "/signup", "/forgot", "/otp", "/reset"];
+    const expected = [
+      "/",
+      "/workspace",
+      "/compression",
+      "/federated",
+      "/molecular",
+      "/datasets",
+      "/dashboard",
+      "/login",
+      "/signup",
+      "/forgot",
+      "/otp",
+      "/reset",
+    ];
     expect(Object.keys(routing.pathnames).sort()).toEqual(expected.sort());
   });
 

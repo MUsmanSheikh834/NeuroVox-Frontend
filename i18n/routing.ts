@@ -6,15 +6,19 @@ import { defineRouting } from "next-intl/routing";
  * `pathnames` lists every route in the app, which is what makes the `Link`
  * and `redirect` helpers in `i18n/navigation.ts` type-safe — a typo in an
  * href becomes a compile error. Add an entry whenever you add a route.
- *
- * All locales currently share the same URLs. To localise one, swap the string
- * for an object: `"/about": { en: "/about", ar: "/من-نحن" }`.
  */
 export const routing = defineRouting({
   locales: ["en", "ur", "ar"] as const,
   defaultLocale: "en",
   pathnames: {
     "/": "/",
+
+    // NeuroVox 6-screen radiology workstation routes
+    "/workspace": "/workspace",
+    "/compression": "/compression",
+    "/federated": "/federated",
+    "/molecular": "/molecular",
+    "/datasets": "/datasets",
 
     // (dashboard) group
     "/dashboard": "/dashboard",
