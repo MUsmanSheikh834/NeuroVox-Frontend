@@ -32,12 +32,28 @@ export const caseListSchema = z.object({
   items: z.array(caseSummarySchema),
 });
 
+export const surfaceMeshSchema = z.object({
+  vertices: z.array(z.number()),
+  indices: z.array(z.number()),
+});
+
+export const meshSurfacesSchema = z.object({
+  brain: surfaceMeshSchema,
+  wt: surfaceMeshSchema,
+  tc: surfaceMeshSchema,
+  et: surfaceMeshSchema,
+});
+
 export const meshGeometrySchema = z.object({
   brain_points: z.array(z.array(z.number())),
   wt_points: z.array(z.array(z.number())),
   tc_points: z.array(z.array(z.number())),
   et_points: z.array(z.array(z.number())),
+  surfaces: meshSurfacesSchema.optional(),
 });
+
+export type SurfaceMesh = z.infer<typeof surfaceMeshSchema>;
+export type MeshSurfaces = z.infer<typeof meshSurfacesSchema>;
 
 export const segmentationMetricsSchema = z.object({
   dice: z.number(),

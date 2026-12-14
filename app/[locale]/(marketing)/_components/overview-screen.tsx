@@ -73,6 +73,7 @@ export function OverviewScreen() {
                 wtPoints={previewPack.data?.mesh.wt_points ?? []}
                 tcPoints={previewPack.data?.mesh.tc_points ?? []}
                 etPoints={previewPack.data?.mesh.et_points ?? []}
+                surfaces={previewPack.data?.mesh.surfaces}
                 meshOpacity={48}
                 overlays={overlays}
                 interactionMode="rotate"
