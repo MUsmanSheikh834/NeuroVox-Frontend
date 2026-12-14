@@ -387,6 +387,7 @@ export function WorkspaceScreen() {
               wtPoints={pack?.mesh.wt_points ?? []}
               tcPoints={pack?.mesh.tc_points ?? []}
               etPoints={pack?.mesh.et_points ?? []}
+              surfaces={pack?.mesh.surfaces}
               meshOpacity={meshOpacity}
               overlays={overlays}
               interactionMode={interactionMode}
